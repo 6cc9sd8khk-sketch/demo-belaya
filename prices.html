@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Цены — стоматология «Белая линия», Нови-Сад</title>
+<meta name="description" content="Прайс-лист стоматологии «Белая линия» в Нови-Саде. Поиск по услугам.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<style>
+.srch{display:flex;align-items:center;gap:12px;background:#fff;border-radius:100px;padding:6px 6px 6px 24px;margin:30px 0 20px;max-width:640px}
+.srch input{flex:1;border:0;outline:none;font:400 17px Geologica;padding:12px 0}
+.pg{margin-bottom:12px}.pg summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:600}
+.pg summary::after{content:"+";width:40px;height:40px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:400;transition:.3s}
+.pg[open] summary::after{transform:rotate(45deg)}
+.pr{display:flex;justify-content:space-between;gap:20px;padding:14px 0;border-top:1px solid var(--line)}.pr:first-of-type{margin-top:16px}.pr b{white-space:nowrap;font-weight:500}
+mark{background:var(--lem)}
+</style>
+<div class="w"><div class="crumbs"><a href="index.html">Главная</a> / Цены</div>
+<h1 class="ph1">Цены</h1><p class="lead">Прайс актуален на декабрь 2026. Оплата картой, наличными или в рассрочку 0% на 6 месяцев.</p>
+<div class="srch"><span>🔎</span><input id="q" placeholder="Например: имплант, чистка, коронка"><button class="btn" style="padding:12px 20px" onclick="$('q').value='';draw()">Сбросить</button></div>
+<div id="pl"></div><p id="none" style="display:none;color:var(--mut)">Ничего не нашли. Позвоните нам — подскажем.</p></div>
+<section><div class="w"><div class="cta rv"><div><h2>Первая консультация — бесплатно</h2><p>Осмотр, снимок и план лечения с ценами. Без обязательств.</p></div><div><button class="btn l" data-book="s0">Записаться онлайн →</button></div></div></div></section></main>
+<script src="app.js"></script>
+<script>
+const P={'Диагностика':[['Консультация и план лечения','0'],['Прицельный снимок','1 500'],['Ортопантомограмма','3 000'],['3D-томограмма (КТ)','7 500']],
+'Терапия':[['Лечение кариеса','7 000–11 000'],['Лечение канала (1 канал)','14 000'],['Перелечивание канала','от 19 000'],['Временная пломба','2 000']],
+'Гигиена':[['Профессиональная гигиена','6 500'],['Air Flow','4 000'],['Отбеливание Opalescence','28 000'],['Детская чистка','3 500']],
+'Хирургия и имплантация':[['Удаление зуба простое','5 000'],['Удаление зуба мудрости','от 12 000'],['Имплант Osstem','85 000'],['Имплант Straumann','135 000'],['Синус-лифтинг','от 60 000'],['Костная пластика','от 40 000']],
+'Протезирование':[['Коронка металлокерамика','22 000'],['Коронка цирконий','32 000'],['Винир E.max','38 000'],['Коронка на имплант','45 000']],
+'Ортодонтия':[['Элайнеры, лёгкий случай','180 000'],['Элайнеры, сложный случай','320 000'],['Брекеты металлические','150 000'],['Ретейнер','15 000']]};
+function draw(){const q=$('q').value.trim().toLowerCase();let any=0;
+ $('pl').innerHTML=Object.entries(P).map(([g,L],gi)=>{const f=L.filter(([n])=>!q||n.toLowerCase().includes(q));if(!f.length)return '';any=1;
+  return `<details class="card pg" ${q||gi<2?'open':''}><summary>${g}</summary>${f.map(([n,p])=>`<div class="pr"><span>${q?n.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>'):n}</span><b>${p==='0'?'Бесплатно':p+' RSD'}</b></div>`).join('')}</details>`}).join('');
+ $('none').style.display=any?'none':'block'}
+$('q').oninput=draw;draw();reveal();
+</script>
+</body></html>

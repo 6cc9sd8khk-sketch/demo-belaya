@@ -1,0 +1,39 @@
+const $=id=>document.getElementById(id);
+const PAGES=[['index.html','Главная'],['services.html','Услуги'],['doctors.html','Врачи'],['prices.html','Цены'],['contacts.html','Контакты']];
+const here=(location.pathname.split('/').pop()||'index.html');
+const DOCS=[['Милица Петрович','Терапевт, эндодонтист',12,'#E7E9FF','Терапия'],['Андрей Соколов','Хирург-имплантолог',15,'#E8FF6B','Имплантация'],['Елена Марич','Ортодонт',9,'#FFE3EC','Ортодонтия'],['Душан Илич','Ортопед',18,'#DDF5EC','Протезирование'],['Ольга Ким','Детский стоматолог',7,'#FFF1D6','Детская'],['Стефан Йович','Гигиенист',6,'#E3F1FF','Гигиена']];
+const av=(c,i)=>`<svg viewBox="0 0 100 110"><circle cx="50" cy="38" r="20" fill="${['#3B4BF5','#14162B','#F0506E','#1E9E74','#E89A2C','#4A8FE7'][i]}"/><path d="M8 110c2-36 20-50 42-50s40 14 42 50z" fill="#fff"/><path d="M40 60l10 14 10-14" fill="none" stroke="${['#3B4BF5','#14162B','#F0506E','#1E9E74','#E89A2C','#4A8FE7'][i]}" stroke-width="3"/></svg>`;
+function docCard(d,i){return `<div class="card doc rv" style="padding:14px 14px 22px"><div class="av" style="background:${d[3]}"><span class="ex">Стаж ${d[2]} лет</span>${av(d[3],i)}</div><div style="padding:0 8px"><h3>${d[0]}</h3><p>${d[1]}</p><button class="btn o" style="margin-top:16px;padding:10px 18px;font-size:14px" data-book="${i}">Записаться</button></div></div>`}
+document.body.insertAdjacentHTML('afterbegin',`<header><div class="w"><div class="hd"><a class="logo" href="index.html"><i><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 3c-3 0-4 3-3 7l2 9c.4 2 2.6 2 3 0l1-5c.4-1.4 1.6-1.4 2 0l1 5c.4 2 2.6 2 3 0l2-9c1-4 0-7-3-7-2 0-3 1-4 1S8 3 6 3z" fill="#fff"/></svg></i>Белая линия</a>
+<nav id="nv">${PAGES.map(([h,t])=>`<a href="${h}" class="${h===here?'on':''}">${t}</a>`).join('')}</nav><span class="ph">+381 11 000 00 00</span><button class="btn" data-book>Записаться</button><button class="burger" id="bg" aria-label="Меню">☰</button></div></div></header>`);
+document.body.insertAdjacentHTML('beforeend',`<footer><div class="w"><div class="ft"><div><a class="logo" href="index.html" style="margin-bottom:14px">Белая линия</a><p>Семейная стоматология в Нови-Саде. Лечим без боли и без навязанных услуг.</p></div>
+<div><b>Разделы</b>${PAGES.map(([h,t])=>`<a href="${h}">${t}</a>`).join('')}</div><div><b>Услуги</b><a href="services.html#imp">Имплантация</a><a href="services.html#orto">Элайнеры</a><a href="services.html#hyg">Гигиена</a><a href="services.html#kids">Детская</a></div>
+<div><b>Контакты</b><p>Нови-Сад, Булевар ослобођења 00</p><p>Пн–Сб 9:00–21:00</p><p>+381 11 000 00 00</p></div></div>
+<div class="demo"><span>© 2026 «Белая линия»</span><span>Демо-проект студии noise. Компания вымышленная.</span></div></div></footer>
+<div class="md" id="md"><div class="mb"><button class="x" id="mx" aria-label="Закрыть">×</button><h3 style="font-size:28px" id="mt">Запись на приём</h3><div class="steps" id="stp"><i></i><i></i><i></i><i></i></div><div id="mc"></div></div></div>`);
+$('bg').onclick=()=>$('nv').classList.toggle('op');
+/* запись: 4 шага */
+const SRV=[['Консультация и план лечения','Бесплатно'],['Профессиональная гигиена','6 500 RSD'],['Лечение кариеса','от 7 000 RSD'],['Консультация имплантолога','Бесплатно'],['Консультация ортодонта','2 000 RSD'],['Детский приём','3 000 RSD']];
+let B={};
+const DN=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+function busy(d,t){return ((d*7+t*13+(B.doc||0)*5)%5)===0}
+function step(n){B.n=n;document.querySelectorAll('#stp i').forEach((x,i)=>x.classList.toggle('on',i<=n));const c=$('mc');
+ if(n===0){c.innerHTML=`<p style="margin-bottom:12px;color:var(--mut)">Что нужно?</p><div class="ch">${SRV.map((s,i)=>`<button data-v="${i}" class="${B.srv===i?'on':''}">${s[0]}<small>${s[1]}</small></button>`).join('')}</div>`;
+  c.querySelector('.ch').onclick=e=>{const b=e.target.closest('button');if(b){B.srv=+b.dataset.v;step(1)}}}
+ if(n===1){c.innerHTML=`<p style="margin-bottom:12px;color:var(--mut)">К какому врачу?</p><div class="ch"><button data-v="-1">Любой свободный врач<small>быстрее всего</small></button>${DOCS.map((d,i)=>`<button data-v="${i}" class="${B.doc===i?'on':''}">${d[0]}<small>${d[1]}</small></button>`).join('')}</div><div class="nav2"><button class="btn o" id="bk">← Назад</button></div>`;
+  c.querySelector('.ch').onclick=e=>{const b=e.target.closest('button');if(b){B.doc=+b.dataset.v;step(2)}};$('bk').onclick=()=>step(0)}
+ if(n===2){const t0=new Date();const ds=[...Array(14)].map((_,i)=>{const d=new Date(t0);d.setDate(t0.getDate()+i+1);return d});
+  const T=['09:00','10:00','11:30','13:00','14:30','16:00','17:30','19:00'];
+  c.innerHTML=`<p style="margin-bottom:12px;color:var(--mut)">Когда удобно?</p><div class="dates">${ds.map((d,i)=>`<button data-i="${i}" ${d.getDay()===0?'disabled':''} class="${B.di===i?'on':''}">${DN[d.getDay()]}<b>${d.getDate()}</b></button>`).join('')}</div><div class="times" id="tm"></div><div class="nav2"><button class="btn o" id="bk">← Назад</button><button class="btn" id="nx" disabled style="opacity:.4">Далее →</button></div>`;
+  const rt=()=>{$('tm').innerHTML=B.di==null?'<p style="grid-column:1/-1;color:var(--mut);font-size:15px">Выберите дату</p>':T.map((t,j)=>`<button data-t="${t}" ${busy(B.di,j)?'disabled':''} class="${B.t===t?'on':''}">${t}</button>`).join('');const ok=B.di!=null&&B.t;$('nx').disabled=!ok;$('nx').style.opacity=ok?1:.4};
+  c.querySelector('.dates').onclick=e=>{const b=e.target.closest('button');if(!b)return;B.di=+b.dataset.i;B.date=ds[B.di];B.t=null;c.querySelectorAll('.dates button').forEach(x=>x.classList.toggle('on',x===b));rt()};
+  $('tm').onclick=e=>{const b=e.target.closest('button');if(!b)return;B.t=b.dataset.t;rt()};rt();$('bk').onclick=()=>step(1);$('nx').onclick=()=>step(3)}
+ if(n===3){const d=B.date;c.innerHTML=`<div class="sum"><b>${SRV[B.srv][0]}</b><br>${B.doc>=0?DOCS[B.doc][0]:'Любой свободный врач'}<br>${DN[d.getDay()]}, ${d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})} в ${B.t}</div>
+  <form class="fld" id="bf" novalidate><input placeholder="Имя*" required><input placeholder="Телефон*" type="tel" required><label style="font-size:14px;color:var(--mut)"><input type="checkbox" checked style="width:auto"> Напомнить за день в Viber</label></form><div class="nav2"><button class="btn o" id="bk">← Назад</button><button class="btn" id="go">Записаться</button></div>`;
+  $('bk').onclick=()=>step(2);$('go').onclick=()=>{let ok=true;$('bf').querySelectorAll('[required]').forEach(i=>{const b=!i.value.trim();i.classList.toggle('err',b);if(b)ok=false});if(!ok)return;
+   document.querySelectorAll('#stp i').forEach(x=>x.classList.add('on'));$('mt').textContent='Вы записаны!';c.innerHTML=`<div style="text-align:center;padding:20px 0"><div style="width:80px;height:80px;border-radius:50%;background:var(--lem);margin:0 auto 20px;display:grid;place-items:center;font-size:36px">✓</div><p>Ждём вас ${d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})} в ${B.t}.<br>Администратор позвонит, чтобы подтвердить визит.</p><button class="btn" style="margin-top:24px" id="cl">Отлично</button></div>`;$('cl').onclick=closeB}}}
+function openB(pre){B={};if(pre&&pre.doc!=null)B.doc=pre.doc;if(pre&&pre.srv!=null)B.srv=pre.srv;$('mt').textContent='Запись на приём';$('md').classList.add('op');step(B.srv!=null?(B.doc!=null?2:1):B.doc!=null?0:0)}
+function closeB(){$('md').classList.remove('op')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-book]');if(!b)return;e.preventDefault();const v=b.dataset.book;openB(v===''||v==null?null:v.startsWith('s')?{srv:+v.slice(1)}:{doc:+v})});
+$('mx').onclick=closeB;$('md').onclick=e=>{if(e.target===$('md'))closeB()};addEventListener('keydown',e=>{if(e.key==='Escape')closeB()});
+function reveal(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.rv:not(.in)').forEach(el=>io.observe(el))}

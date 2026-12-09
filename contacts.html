@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Контакты — стоматология «Белая линия», Нови-Сад</title>
+<meta name="description" content="Адрес, телефон и часы работы стоматологии «Белая линия» в Нови-Саде.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<style>
+.ct{display:grid;grid-template-columns:1fr 1.3fr;gap:16px;margin-top:30px}
+.ct .card{display:grid;gap:22px}.ct small{color:var(--mut);display:block;font-size:14px}.ct b{font-size:20px;font-weight:500}
+.map{border-radius:var(--r);min-height:460px;background:#E9ECF5;position:relative;overflow:hidden}.map svg{position:absolute;inset:0;width:100%;height:100%}
+.hours{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;font-size:16px}.hours .now{color:var(--blue);font-weight:600}
+.open{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500}.open i{width:9px;height:9px;border-radius:50%;background:#1E9E74}
+.f2{display:grid;gap:10px}.f2 input,.f2 textarea{border:2px solid var(--line);border-radius:16px;padding:15px 18px;font:400 16px Geologica;outline:none;resize:vertical}.f2 input.err{border-color:#F0506E}
+@media(max-width:960px){.ct{grid-template-columns:1fr}.map{min-height:300px}}
+</style>
+<div class="w"><div class="crumbs"><a href="index.html">Главная</a> / Контакты</div>
+<h1 class="ph1">Контакты</h1>
+<div class="ct"><div class="card rv"><div><small>Адрес</small><b>Нови-Сад, Булевар ослобођења 00</b><p style="color:var(--mut);font-size:15px">2 этаж, вход со двора. Бесплатная парковка для пациентов.</p></div>
+<div><small>Телефон и Viber</small><b>+381 11 000 00 00</b></div>
+<div><small>Часы работы</small><span class="open" id="op"><i></i>Открыто</span><div class="hours" id="hr" style="margin-top:10px"></div></div>
+<button class="btn" data-book>Записаться онлайн</button></div>
+<div class="map rv"><svg viewBox="0 0 600 460" preserveAspectRatio="xMidYMid slice"><rect width="600" height="460" fill="#E9ECF5"/><path d="M0 330 C150 300 300 360 600 300 V460 H0Z" fill="#CFE3F7"/>
+<g stroke="#fff" stroke-width="18" fill="none"><path d="M0 120 H600"/><path d="M180 0 V460"/><path d="M420 0 L360 460"/><path d="M0 240 L600 200"/></g><g stroke="#fff" stroke-width="8" fill="none"><path d="M0 60 H600"/><path d="M290 0 V300"/><path d="M520 0 V300"/></g>
+<g fill="#DCE0EC"><rect x="200" y="140" width="70" height="80" rx="6"/><rect x="310" y="20" width="90" height="80" rx="6"/><rect x="40" y="140" width="120" height="80" rx="6"/><rect x="440" y="130" width="60" height="60" rx="6"/></g>
+<text x="20" y="112" font-family="Geologica" font-size="13" fill="#6B6F86">Булевар ослобођења</text><text x="440" y="380" font-family="Geologica" font-size="13" fill="#6B8FB0">Дунав</text>
+<g transform="translate(300 140)"><circle r="40" fill="#3B4BF5" opacity=".15"><animate attributeName="r" values="20;50;20" dur="2.4s" repeatCount="indefinite"/></circle><path d="M0 0 C-22 -26 -22 -56 0 -56 C22 -56 22 -26 0 0Z" fill="#3B4BF5"/><circle cy="-38" r="8" fill="#fff"/></g></svg></div></div>
+<section style="padding-bottom:0"><div class="card rv" style="max-width:760px"><h2 style="font-size:34px;margin-bottom:8px">Задать вопрос</h2><p style="color:var(--mut);margin-bottom:20px">Ответим в течение часа в рабочее время.</p>
+<form class="f2" id="f" novalidate><input placeholder="Имя*" required><input placeholder="Телефон или e-mail*" required><textarea rows="4" placeholder="Ваш вопрос"></textarea><button class="btn" style="justify-self:start">Отправить</button></form><div id="ok" style="display:none"><h3 style="font-size:26px">Спасибо! Вопрос получен.</h3><p style="color:var(--mut)">Администратор ответит в ближайшее время.</p></div></div></section>
+</div>
+</main>
+<script src="app.js"></script>
+<script>
+const H=[['Понедельник','9:00–21:00'],['Вторник','9:00–21:00'],['Среда','9:00–21:00'],['Четверг','9:00–21:00'],['Пятница','9:00–21:00'],['Суббота','10:00–16:00'],['Воскресенье','выходной']];
+const now=new Date(),wd=(now.getDay()+6)%7,h=now.getHours();
+$('hr').innerHTML=H.map(([d,t],i)=>`<span class="${i===wd?'now':''}">${d}</span><span class="${i===wd?'now':''}">${t}</span>`).join('');
+const open=wd<5?h>=9&&h<21:wd===5?h>=10&&h<16:false;if(!open){$('op').innerHTML='<i style="background:#F0506E"></i>Сейчас закрыто — запишитесь онлайн'}
+$('f').onsubmit=e=>{e.preventDefault();let ok=true;e.target.querySelectorAll('[required]').forEach(i=>{const b=!i.value.trim();i.classList.toggle('err',b);if(b)ok=false});if(ok){e.target.style.display='none';$('ok').style.display='block'}};reveal();
+</script>
+</body></html>
