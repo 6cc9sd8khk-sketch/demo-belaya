@@ -4,45 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Услуги — стоматология «Белая линия», Нови-Сад</title>
-<meta name="description" content="Лечение зубов, имплантация, элайнеры, гигиена, протезирование и детская стоматология в Нови-Саде.">
+<meta name="description" content="Лечение, имплантация, ортодонтия, гигиена, протезирование и детская стоматология в Нови-Саде. Цены и калькулятор имплантации.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%233B4BF5%22/%3E%3Cpath d=%22M11 7c-3 0-4 3-3 6l2 9c.4 1.6 2 1.6 2.4 0l.8-4c.3-1 1.3-1 1.6 0l.8 4c.4 1.6 2 1.6 2.4 0l2-9c1-3 0-6-3-6-1.5 0-2.3.8-3 .8S12.5 7 11 7z%22 fill=%22%23fff%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="js/kit.css">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<main>
-<style>
-.tabs{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:96px;z-index:5;background:var(--bg);padding:10px 0}
-.tabs a{text-decoration:none;padding:10px 18px;border-radius:100px;background:#fff;font-size:15px}.tabs a.on{background:var(--ink);color:#fff}
-.sv{display:grid;grid-template-columns:1fr 1.2fr;gap:16px;margin-bottom:16px;scroll-margin-top:170px}
-.sv .vis{border-radius:var(--r);min-height:320px;display:grid;place-items:center;font-size:120px}
-.sv h2{font-size:clamp(30px,3.4vw,44px);margin-bottom:14px}.sv ul{padding:0;list-style:none;margin:20px 0;display:grid;gap:10px}
-.sv li{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding-bottom:10px}.sv li b{white-space:nowrap;font-weight:500}
-.tooth{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:20px}
-.tooth button{aspect-ratio:3/4;border-radius:12px 12px 20px 20px;border:2px solid var(--line);background:#fff;cursor:pointer;font:500 12px Geologica;color:var(--mut)}
-.tooth button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
-@media(max-width:960px){.sv{grid-template-columns:1fr}.sv .vis{min-height:180px;font-size:80px}.tabs{top:84px}}
-</style>
-<div class="w"><div class="crumbs"><a href="index.html">Главная</a> / Услуги</div>
-<h1 class="ph1">Услуги клиники</h1><p class="lead">Все цены — ориентировочные. Точную стоимость назовём после бесплатной консультации и снимка.</p>
-<nav class="tabs" id="tabs" style="margin:30px 0 20px"><a href="#ther">Лечение</a><a href="#imp">Имплантация</a><a href="#orto">Ортодонтия</a><a href="#hyg">Гигиена</a><a href="#prot">Протезирование</a><a href="#kids">Детям</a></nav>
-<div id="list"></div>
-<div class="card rv" style="margin-top:16px"><h2 style="font-size:32px">Калькулятор имплантации</h2><p style="color:var(--mut);margin-top:8px">Отметьте зубы, которые нужно восстановить — посчитаем ориентировочную стоимость «под ключ» (имплант + абатмент + коронка).</p>
-<div class="tooth" id="tooth"></div><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-top:24px"><div><span style="color:var(--mut)">Выбрано зубов: <b id="tn">0</b></span><div style="font-size:36px;font-weight:600;letter-spacing:-.03em" id="tp">0 RSD</div></div><button class="btn" data-book="s3">Записаться к имплантологу</button></div></div>
-</div>
-<section><div class="w"><div class="cta rv"><div><h2>Первая консультация — бесплатно</h2><p>Осмотр, снимок и план лечения с ценами. Без обязательств.</p></div><div><button class="btn l" data-book="s0">Записаться онлайн →</button></div></div></div></section></main>
+<body data-page="services">
+<div class="pt" id="pt" aria-hidden="true"><svg class="pt-s" viewBox="0 0 400 560"><path id="ptp" d="M80 200 C70 130 100 80 140 90 C165 60 200 75 200 75 C200 75 235 60 260 90 C300 80 330 130 320 200 C315 250 300 280 290 300 C290 380 280 470 250 520 C230 530 220 480 215 420 C210 380 190 380 185 420 C180 480 170 530 150 520 C120 470 110 380 110 300 C100 280 85 250 80 200Z"/></svg><p class="pt-t">Белая линия</p></div>
+<div class="k-bar"></div><div class="k-grain"></div>
+
+<main id="top">
+<section class="ph w"><p class="crumbs hu"><a href="index.html">Главная</a><i>/</i>Услуги</p><h1 class="ph-t" id="pht">Услуги клиники</h1><p class="lead hu">Все цены ориентировочные. Точную стоимость назовём после бесплатной консультации и снимка.</p></section>
+<nav class="tabs w" id="tabs" aria-label="Разделы услуг"><div class="tabs-in"><i class="tabs-p" id="tabsp"></i><a href="#ther">Лечение</a><a href="#imp">Имплантация</a><a href="#orto">Ортодонтия</a><a href="#hyg">Гигиена</a><a href="#prot">Протезирование</a><a href="#kids">Детям</a></div></nav>
+<section class="w svl" id="list"></section>
+<section class="sec w" id="calc"><div class="calc">
+  <div class="calc-l"><p class="cap">Калькулятор имплантации</p><h2 class="h2" data-split>Отметьте зубы, которые нужно восстановить</h2><p class="mut">Посчитаем ориентировочную стоимость «под ключ»: имплант Osstem + абатмент + коронка из циркония. От 4 зубов — скидка 10%.</p>
+    <div class="calc-r"><span class="mut">Выбрано зубов: <b id="tn">0</b></span><div class="calc-p"><span id="tp">0</span> RSD</div><span class="calc-d" id="td">−10% за 4+ зуба</span></div>
+    <div class="btns"><button class="btn" data-book="s3" data-mag>Записаться к имплантологу <i>→</i></button><button class="btn o" id="tclr" type="button">Сбросить</button></div></div>
+  <div class="arch" id="arch" aria-label="Зубная формула"><span class="arch-l">Верхняя челюсть</span><span class="arch-l b">Нижняя челюсть</span></div>
+</div></section>
+<section class="sec w"><div class="cta" id="cta">
+  <svg class="cta-l" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path id="ctal" d="M-20 120 C200 120 260 250 600 250 C940 250 1000 120 1220 120"/></svg>
+  <h2 data-split>Первая консультация — бесплатно</h2><p>Осмотр, снимок и план лечения с ценами. Без обязательств.</p>
+  <button class="btn l" data-book="s0" data-mag>Записаться онлайн <i>→</i></button>
+</div></section>
+</main>
+
+<script src="js/gsap.min.js"></script><script src="js/ScrollTrigger.min.js"></script><script src="js/SplitText.min.js"></script><script src="js/lenis.min.js"></script>
+<script src="js/kit.js"></script>
 <script src="app.js"></script>
-<script>
-const S=[['ther','🦷','#E7E9FF','Лечение зубов','Лечим кариес и каналы под микроскопом Zeiss — сохраняем зуб даже в сложных случаях.',[['Лечение кариеса (пломба)','7 000–11 000 RSD'],['Лечение канала, 1 канал','14 000 RSD'],['Перелечивание канала','от 19 000 RSD'],['Художественная реставрация','15 000 RSD']]],
-['imp','🔩','#E8FF6B','Имплантация','Планируем по 3D-томограмме, ставим через навигационный шаблон — без разрезов в большинстве случаев.',[['Имплант Osstem (Корея)','85 000 RSD'],['Имплант Straumann (Швейцария)','135 000 RSD'],['Синус-лифтинг','от 60 000 RSD'],['Коронка на имплант','45 000 RSD']]],
-['orto','😁','#FFE3EC','Ортодонтия','Элайнеры и брекеты для взрослых и подростков. Покажем будущую улыбку на 3D-модели.',[['Консультация и 3D-сканирование','2 000 RSD'],['Элайнеры, лёгкий случай','180 000 RSD'],['Элайнеры, сложный случай','320 000 RSD'],['Керамические брекеты','220 000 RSD']]],
-['hyg','✨','#DDF5EC','Гигиена и отбеливание','Чистка раз в полгода — лучшая профилактика. Отбеливание — только после гигиены.',[['Профессиональная гигиена','6 500 RSD'],['Air Flow','4 000 RSD'],['Отбеливание Opalescence','28 000 RSD'],['Фторирование','2 500 RSD']]],
-['prot','👑','#FFF1D6','Протезирование','Цифровой оттиск вместо слепочной массы. Коронки из циркония и E.max за 5 рабочих дней.',[['Коронка из циркония','32 000 RSD'],['Винир E.max','38 000 RSD'],['Вкладка','24 000 RSD'],['Съёмный протез','от 55 000 RSD']]],
-['kids','🧸','#E3F1FF','Детская стоматология','Первый визит — знакомство без лечения. Мультики на потолке и подарки за смелость.',[['Адаптационный визит','Бесплатно'],['Лечение молочного зуба','от 4 500 RSD'],['Герметизация фиссур','3 000 RSD'],['Детский приём','3 000 RSD']]]];
-$('list').innerHTML=S.map(([id,ic,bg,h,p,L],i)=>`<div class="sv rv" id="${id}"><div class="vis" style="background:${bg}">${ic}</div><div class="card"><h2>${h}</h2><p style="color:var(--mut)">${p}</p><ul>${L.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul><button class="btn" data-book>Записаться</button></div></div>`).join('');
-const sel=new Set();$('tooth').innerHTML=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28,48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38].map(n=>`<button data-n="${n}">${n}</button>`).join('');
-$('tooth').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;sel.has(n)?sel.delete(n):sel.add(n);b.classList.toggle('on');const k=sel.size;$('tn').textContent=k;$('tp').textContent=k?((85000+45000)*k*(k>=4?.9:1)).toLocaleString('ru-RU')+' RSD'+(k>=4?' (−10%)':''):'0 RSD'};
-const tl=[...document.querySelectorAll('#tabs a')];const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)tl.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
-S.forEach(s=>io2.observe($(s[0])));reveal();
-</script>
-</body></html>
+</body>
+</html>
