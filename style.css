@@ -412,3 +412,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .h-ph::after{background:linear-gradient(0deg,rgba(15,27,36,.78),rgba(15,27,36,0) 55%)}
 #pin .pring{fill:rgba(30,58,82,.16)}
 .st b span{font-size:inherit;color:inherit}
+/* жёлтый акцент — сливочный, вместо лайма (по просьбе клиента) */
+:root{--lem:#EFD27A}
+.an-pr{background:rgba(239,210,122,.14)}
