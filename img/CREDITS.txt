@@ -11,3 +11,6 @@ p27.webp (источник для кадрирования)  Health Care — Dir
 p28.webp (источник для кадрирования)  Health Care — Direct Media (stocksnap, cc0) https://stocksnap.io/photo/health-care-NC4RRN3TOV
 p2.webp  Chair Dentist — Daniel Frank (stocksnap, cc0) https://stocksnap.io/photo/chair-dentist-E4SV0WQ539
 doc1-6.webp — кадрированы из p27, p18, p19, p4, p28 (те же лицензии)
+
+HDRI hdr/studio_1k.hdr — Studio Small 09, Poly Haven (CC0) https://polyhaven.com/a/studio_small_09
+3D-модель зуба и импланта — своя, процедурная (blender/tooth.py)

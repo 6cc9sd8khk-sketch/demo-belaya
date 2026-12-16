@@ -244,8 +244,8 @@ function setStep(i){if(i===cur)return;cur=i;ann.textContent='0'+i;lis.forEach((l
   gsap.fromTo(antx.children,{y:24,opacity:0},{y:0,opacity:1,duration:.6,stagger:.05,ease:'expo.out'});gsap.fromTo(ann,{yPercent:40,opacity:0},{yPercent:0,opacity:1,duration:.6,ease:'expo.out'})}
 gsap.set('#tIm',{y:520,opacity:0});gsap.set('#tBadge',{scale:0,svgOrigin:'330 60'});
 const L=['#tEn','#tDe','#tPu','#tRoot'];
-const at=gsap.timeline({defaults:{ease:'power2.inOut'},scrollTrigger:{trigger:'#anp',start:'top top',end:()=>'+='+innerHeight*4.2,pin:true,scrub:.7,invalidateOnRefresh:true,
-  onUpdate:()=>{const t=at.time();setStep(t<2?0:t<3.5?1:t<4.5?2:t<5.5?3:t<6.5?4:5)}}});
+const at=gsap.timeline({defaults:{ease:'power2.inOut'},onUpdate:()=>{const t=at.time();setStep(t<2?0:t<3.5?1:t<4.5?2:t<5.5?3:t<6.5?4:5)},
+  scrollTrigger:{trigger:'#anp',start:'top top',end:()=>'+='+innerHeight*3.6,pin:true,scrub:.5,invalidateOnRefresh:true}});
 at.to('#anh',{opacity:0,duration:.5},.2)
   .to('#tEn',{y:-190,duration:1.5},1).to('#tDe',{y:-95,duration:1.5},1).to('#tRoot',{y:150,duration:1.5},1).to('#tsh',{scaleX:.7,svgOrigin:'200 560',duration:1.5},1)
   .to(L.slice(1),{opacity:.25,duration:.5},2.6)
@@ -260,6 +260,19 @@ at.to('#anh',{opacity:0,duration:.5},.2)
   .to('#tsh',{scaleX:1,svgOrigin:'200 560',duration:1},7.8)
   .to('#tBadge',{scale:1,rotation:-8,svgOrigin:'330 60',duration:.6,ease:'back.out(3)'},8.9)
   .to({},{duration:.6},9.5);
+/* 3D-модель (js/tooth3d.js) читает это состояние каждый кадр */
+const TS=window.TS||(window.TS={ex:0,en:1,de:1,pu:1,ro:1,out:0,imp:0,cap:0,crn:0,rot:0});
+at.to(TS,{rot:1,duration:10.1,ease:'none'},0)
+  .to(TS,{ex:1,duration:1.5},1)
+  .to(TS,{de:.14,pu:.14,ro:.14,duration:.5},2.6)
+  .to(TS,{en:.14,de:1,duration:.4},3.5)
+  .to(TS,{de:.14,pu:1,duration:.4},4.5)
+  .to(TS,{pu:.14,ro:1,duration:.4},5.5)
+  .to(TS,{out:1,duration:1,ease:'power2.in'},6.5)
+  .to(TS,{de:0,pu:0,duration:.6},6.5)
+  .to(TS,{en:0,crn:1,duration:.6},6.6)
+  .to(TS,{imp:1,duration:1.2,ease:'power3.out'},6.8)
+  .to(TS,{cap:1,duration:1,ease:'power3.in'},7.8);
 
 /* ---------- услуги: заливка из точки курсора ---------- */
 $$('.sc').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')}));
