@@ -52,7 +52,9 @@ async function materials(){const P=(o)=>new THREE.MeshPhysicalMaterial(Object.as
     abut:P({vertexColors:false,color:0xe0bb72,metalness:1,roughness:.22}),
     abut_cut:P({vertexColors:false,map:T.abut,metalness:.85,roughness:.4}),
   };
-  if(small)for(const m of Object.values(M)){m.clearcoat=0;m.sheen=0}
+  // одинаковый набор возможностей → меньше разных шейдеров (3 вместо ~9): быстрее первая отрисовка
+  for(const m of Object.values(M)){m.ior=1.6;m.specularIntensity=1;m.vertexColors=true;
+    if(small){m.clearcoat=0;m.sheen=0}else m.clearcoat=Math.max(m.clearcoat,.02)}
   return M}
 
 async function init(){
@@ -106,7 +108,7 @@ async function init(){
     if(sig===last)return;last=sig;if(!resize())return;apply();r.render(scene,cam)}
   resize();apply();
   try{await r.compileAsync(scene,cam)}catch(e){}
-  r.render(scene,cam);box.classList.add('is3d');
+  r.render(scene,cam);box.classList.add('is3d');window.__t3p=r.info.programs.length;
   new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!on){on=true;last='';tick()}else if(!v)on=false},{rootMargin:'80px'}).observe(canvas);
 }
 
