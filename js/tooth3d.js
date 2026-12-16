@@ -92,6 +92,8 @@ async function init(){
   let last='',on=false;
   function apply(){const s=TS,ex=s.ex;
     G.enamel.position.y=.42*ex;G.dentin.position.y=.2*ex;G.pulp.position.y=0;
+    // плоскости разреза разных слоёв при раскрытии перекрываются — разносим по глубине, чтобы не мерцали
+    G.dentin.position.z=.006*ex;G.pulp.position.z=.012*ex;G.root.position.z=.006*ex;
     G.root.position.y=-.32*ex-s.out*3.2;G.root.rotation.z=s.out*.55;G.root.position.x=s.out*.35;
     imp.position.y=-(1-s.imp)*2.6;
     G.crown.position.y=.42*(1-s.cap);
