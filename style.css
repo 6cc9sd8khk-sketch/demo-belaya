@@ -376,3 +376,39 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 }
 /* телефоны: без размытия под шапкой — дешевле при прокрутке */
 @media (hover:none),(max-width:900px){.hd{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.96)}}
+
+/* ===== Редакция v4: спокойнее и дороже ===== */
+:root{--bg:#F3F5F5;--ink:#0F1B24;--blue:#1E3A52;--blue2:#152C3F;--lb:#E2EAED;--lem:#D3E7DF;--pink:#EFE9E6;--mint:#E2EDE8;--sun:#F1EEE7;--sky:#E5ECF0;
+  --mut:#5F6D76;--line:#DEE4E6;--r:20px;--k-c:#1E3A52;--k-grain:0}
+::selection{background:var(--lem)}
+.h2{font-weight:500;letter-spacing:-.035em;font-size:clamp(36px,4.6vw,72px);line-height:1.04}
+.h-t{font-weight:500;letter-spacing:-.045em;font-size:clamp(44px,7.4vw,124px);line-height:.98}
+.mk i{display:none}
+.h-tag{font-weight:400}
+.cap{text-transform:none;letter-spacing:.01em;font-size:14px}
+.btn::before{background:var(--blue2)}
+.btn.l{background:#fff;color:var(--ink)}.btn.l:hover{color:#fff}
+.h-ph{background:var(--blue)}
+.h-ph-t b{font-weight:500}
+.st b,.sc h3,.wc h3,.cta h2,.an-h,.score b,.ft-big{font-weight:500}
+.st.lem{background:var(--lem)}
+.anat{background:var(--blue2)}
+.an-pin::before{background:radial-gradient(circle at 50% 55%,rgba(211,231,223,.10),transparent 50%)}
+.an-list li{font-weight:400}
+.an-n{font-weight:300;color:var(--lem)}
+.t-badge circle{fill:var(--lem);stroke:var(--blue2)}
+.an-pr{background:rgba(211,231,223,.14)}
+.an-hint{text-transform:none;letter-spacing:.01em;font-size:14px}
+.wc>span{display:none}
+.wc{grid-template-columns:1fr;box-shadow:0 -1px 0 var(--line),0 -14px 40px rgba(15,27,36,.04)}
+.wc.dk{background:var(--blue)}
+.wc.dk p{color:#B7C6CF}
+.sc .pr{color:var(--blue)}
+.sv-v .big{display:none}
+.sv-v .nm{opacity:.6}
+.cta{border-radius:28px;background:var(--blue)}
+.ft{background:var(--blue2)}
+.ft-big{opacity:.9}
+.h-ph::after{background:linear-gradient(0deg,rgba(15,27,36,.78),rgba(15,27,36,0) 55%)}
+#pin .pring{fill:rgba(30,58,82,.16)}
+.st b span{font-size:inherit;color:inherit}
