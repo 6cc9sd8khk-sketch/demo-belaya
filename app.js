@@ -1,330 +1,219 @@
-/* «Белая линия» — «Зуб в разрезе» */
-(()=>{
-const {$,$$,reduce,fine}=Kit;
-Kit.hold=!reduce;
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rub=n=>n.toLocaleString('ru-RU').replace(/ /g,' ')+' ₽';
 const PAGE=document.body.dataset.page;
-const fmt=n=>Math.round(n).toLocaleString('ru-RU');
-const here=location.pathname.split('/').pop()||'index.html';
 
-/* ---------- данные ---------- */
-const PAGES=[['index.html','Главная'],['services.html','Услуги'],['doctors.html','Врачи'],['prices.html','Цены'],['contacts.html','Контакты']];
-const DOCS=[['Мария Петрова','Терапевт, эндодонтист',12,'#E8EBEE','Терапия'],['Андрей Соколов','Хирург-имплантолог',15,'#F4E2A6','Имплантация'],['Елена Морозова','Ортодонт',9,'#EFE9E6','Ортодонтия'],['Дмитрий Ильин','Ортопед',18,'#E2EDE8','Протезирование'],['Ольга Ким','Детский стоматолог',7,'#F1EEE7','Детская'],['Степан Новиков','Гигиенист',6,'#E5ECF0','Гигиена']];
-const S=[['ther','#E8EBEE','Лечение зубов','Лечим кариес и каналы под микроскопом Zeiss — сохраняем зуб даже в сложных случаях.','от 7 000 ₽',[['Лечение кариеса (пломба)','7 000–11 000 ₽'],['Лечение канала, 1 канал','14 000 ₽'],['Перелечивание канала','от 19 000 ₽'],['Художественная реставрация','15 000 ₽']],2],
-['imp','#F4E2A6','Имплантация','Планируем по 3D-томограмме, ставим через навигационный шаблон — без разрезов в большинстве случаев.','от 85 000 ₽',[['Имплант Osstem (Корея)','85 000 ₽'],['Имплант Straumann (Швейцария)','135 000 ₽'],['Синус-лифтинг','от 60 000 ₽'],['Коронка на имплант','45 000 ₽']],3],
-['orto','#EFE9E6','Ортодонтия','Элайнеры и брекеты для взрослых и подростков. Покажем будущую улыбку на 3D-модели.','от 180 000 ₽',[['Консультация и 3D-сканирование','2 000 ₽'],['Элайнеры, лёгкий случай','180 000 ₽'],['Элайнеры, сложный случай','320 000 ₽'],['Керамические брекеты','220 000 ₽']],4],
-['hyg','#E2EDE8','Гигиена и отбеливание','Чистка раз в полгода — лучшая профилактика. Отбеливание — только после гигиены.','от 6 500 ₽',[['Профессиональная гигиена','6 500 ₽'],['Air Flow','4 000 ₽'],['Отбеливание Opalescence','28 000 ₽'],['Фторирование','2 500 ₽']],1],
-['prot','#F1EEE7','Протезирование','Цифровой оттиск вместо слепочной массы. Коронки из циркония и E.max за 5 рабочих дней.','от 32 000 ₽',[['Коронка из циркония','32 000 ₽'],['Винир E.max','38 000 ₽'],['Вкладка','24 000 ₽'],['Съёмный протез','от 55 000 ₽']],0],
-['kids','#E5ECF0','Детская стоматология','Первый визит — знакомство без лечения. Мультики на потолке и подарки за смелость.','от 3 000 ₽',[['Адаптационный визит','Бесплатно'],['Лечение молочного зуба','от 4 500 ₽'],['Герметизация фиссур','3 000 ₽'],['Детский приём','3 000 ₽']],5]];
-const SRV=[['Консультация и план лечения','Бесплатно'],['Профессиональная гигиена','6 500 ₽'],['Лечение кариеса','от 7 000 ₽'],['Консультация имплантолога','Бесплатно'],['Консультация ортодонта','2 000 ₽'],['Детский приём','3 000 ₽']];
-const TOOTH='M80 200 C70 130 100 80 140 90 C165 60 200 75 200 75 C200 75 235 60 260 90 C300 80 330 130 320 200 C315 250 300 280 290 300 C290 380 280 470 250 520 C230 530 220 480 215 420 C210 380 190 380 185 420 C180 480 170 530 150 520 C120 470 110 380 110 300 C100 280 85 250 80 200Z';
-const ICON='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3c-3 0-4 3-3 7l2 9c.4 2 2.6 2 3 0l1-5c.4-1.4 1.6-1.4 2 0l1 5c.4 2 2.6 2 3 0l2-9c1-4 0-7-3-7-2 0-3 1-4 1S8 3 6 3z" fill="#fff"/></svg>';
-const docCard=(d,i)=>`<article class="dc" data-c="${d[4]}"><div class="av" style="--c:${d[3]}"><span class="ex">Стаж ${d[2]} лет</span><img src="img/doc${i+1}.webp" alt="${d[0]}" loading="lazy"><button class="bk" type="button" data-book="${i}">Записаться</button></div><h3>${d[0]}</h3><p>${d[1]}</p><span class="tg2">${d[4]}</span></article>`;
+/* меню */
+const bur=$('.burger'),nav=$('#nav');
+bur.addEventListener('click',()=>{const o=nav.classList.toggle('open');bur.setAttribute('aria-expanded',String(o))});
 
-/* ---------- оболочка: шапка, меню, подвал, запись ---------- */
-document.body.insertAdjacentHTML('afterbegin',`<div class="hdw" id="hdw"><header class="hd"><a class="logo" href="index.html"><i>${ICON}</i>Белая линия</a>
-<nav id="nv"><i class="nav-p" id="navp"></i>${PAGES.map(([h,t])=>`<a href="${h}" class="${h===here?'on':''}">${t}</a>`).join('')}</nav><span class="phn">+7 812 000-00-00</span><button class="btn" data-book>Записаться</button><button class="burger" id="bg" aria-label="Меню" aria-expanded="false"><i></i><i></i></button></header></div>
-<div class="mnu" id="mnu"><nav>${PAGES.map(([h,t])=>`<a href="${h}"><span>${t}</span></a>`).join('')}</nav><p>+7 812 000-00-00<br>Санкт-Петербург, Большой пр. П.С., 00</p></div>`);
-document.body.insertAdjacentHTML('beforeend',`<footer class="ft"><div class="w"><div class="ft-g"><div><b>Белая линия</b><p>Семейная стоматология в Санкт-Петербурге. Лечим без боли и без навязанных услуг.</p></div>
-<div><b>Разделы</b>${PAGES.map(([h,t])=>`<a href="${h}">${t}</a>`).join('')}</div><div><b>Услуги</b><a href="services.html#imp">Имплантация</a><a href="services.html#orto">Элайнеры</a><a href="services.html#hyg">Гигиена</a><a href="services.html#kids">Детям</a></div>
-<div><b>Контакты</b><p>Санкт-Петербург, Большой пр. П.С., 00</p><p>Пн–Пт 9:00–21:00, Сб 10:00–16:00</p><p>+7 812 000-00-00</p></div></div>
-<a class="ft-big" href="#top" aria-label="Наверх">Белая линия</a><i class="ft-ln" id="ftln"></i>
-<div class="ft-d"><span>© 2026 «Белая линия»</span><span>Демо-проект студии noise. Компания вымышленная.</span></div></div></footer>
-<div class="md" id="md"><div class="md-bg" id="mdbg"></div><div class="mb" id="mb" role="dialog" aria-modal="true" aria-labelledby="mt"><button class="x" id="mx" aria-label="Закрыть">×</button><h3 id="mt">Запись на приём</h3><div class="prg"><i id="prg"></i></div><div class="stl" id="stl"><span>Услуга</span><span>Врач</span><span>Время</span><span>Контакты</span></div><div class="mc" id="mc"></div></div></div>`);
+/* белая линия: прорисовывается, когда секция видна */
+const wio=new IntersectionObserver(en=>en.forEach(x=>{if(x.isIntersecting){x.target.classList.add('on');wio.unobserve(x.target)}}),{threshold:.6});
+$$('.wl').forEach(x=>wio.observe(x));
 
-/* шапка прячется при прокрутке вниз */
-const hdw=$('#hdw');let y0=0;
-addEventListener('scroll',()=>{const y=scrollY;hdw.classList.toggle('off',y>y0&&y>400&&!document.documentElement.classList.contains('mnu-o'));y0=y},{passive:true});
-/* «таблетка» в меню */
-const navp=$('#navp'),nv=$('#nv');
-const pillTo=(a,d=.5)=>a?gsap.to(navp,{x:a.offsetLeft,width:a.offsetWidth,opacity:1,duration:d,ease:'expo.out'}):gsap.to(navp,{opacity:0,duration:.3});
-const navOn=()=>pillTo($('a.on',nv),0);
-$$('a',nv).forEach(a=>a.addEventListener('mouseenter',()=>pillTo(a)));
-nv.addEventListener('mouseleave',()=>pillTo($('a.on',nv)));
-document.fonts.ready.then(navOn);addEventListener('resize',navOn);
+/* ===== данные ===== */
+const DOCS=[['Мария Петрова','Терапевт, эндодонтист',12,'doc1','Сохраняю зубы, которые другим советуют удалить. Под микроскопом видно больше.','Терапия'],
+ ['Андрей Соколов','Хирург-имплантолог',15,'doc2','Импланты ставлю по 3D-снимку и шаблону. Разрезы — редкость.','Имплантация'],
+ ['Елена Морозова','Ортодонт',9,'doc3','Покажу будущую улыбку на 3D-модели до того, как вы решитесь.','Ортодонтия'],
+ ['Дмитрий Ильин','Ортопед',18,'doc4','Коронка должна быть незаметной. Даже для вас.','Протезирование'],
+ ['Ольга Ким','Детский стоматолог',7,'doc5','Первый визит — знакомство. Лечим, когда ребёнок разрешит.','Детская'],
+ ['Степан Новиков','Гигиенист',6,'doc6','Чистка раз в полгода дешевле любой пломбы.','Гигиена']];
+const S=[['ther','Лечение зубов','Кариес и каналы лечим под микроскопом — сохраняем зуб даже в сложных случаях.','от 7 000 ₽',[['Лечение кариеса, пломба','7 000–11 000 ₽'],['Лечение канала, 1 канал','14 000 ₽'],['Перелечивание канала','от 19 000 ₽'],['Художественная реставрация','15 000 ₽']],0],
+ ['imp','Имплантация','Планируем по 3D-томограмме, ставим через навигационный шаблон — в большинстве случаев без разрезов.','от 85 000 ₽',[['Имплант Osstem, Корея','85 000 ₽'],['Имплант Straumann, Швейцария','135 000 ₽'],['Синус-лифтинг','от 60 000 ₽'],['Коронка на имплант','45 000 ₽']],1],
+ ['orto','Ортодонтия','Элайнеры и брекеты для взрослых и подростков. Будущую улыбку показываем на 3D-модели.','от 150 000 ₽',[['Консультация и 3D-сканирование','2 000 ₽'],['Элайнеры, лёгкий случай','180 000 ₽'],['Элайнеры, сложный случай','320 000 ₽'],['Брекеты металлические','150 000 ₽']],2],
+ ['hyg','Гигиена и отбеливание','Чистка раз в полгода — лучшая профилактика. Отбеливание — только после гигиены и если оно правда нужно.','от 4 000 ₽',[['Профессиональная гигиена','6 500 ₽'],['Air Flow','4 000 ₽'],['Отбеливание Opalescence','28 000 ₽'],['Фторирование','2 500 ₽']],5],
+ ['prot','Протезирование','Цифровой оттиск вместо слепочной массы. Коронки из циркония и E.max — за 5 рабочих дней.','от 22 000 ₽',[['Коронка из циркония','32 000 ₽'],['Винир E.max','38 000 ₽'],['Вкладка','24 000 ₽'],['Съёмный протез','от 55 000 ₽']],3],
+ ['kids','Детская стоматология','Первый визит — знакомство без лечения. Мультики на потолке и подарки за смелость.','от 3 000 ₽',[['Адаптационный визит','бесплатно'],['Лечение молочного зуба','от 4 500 ₽'],['Герметизация фиссур','3 000 ₽'],['Детский приём','3 000 ₽']],4]];
+const P={'Диагностика':[['Консультация и план лечения','0'],['Прицельный снимок','1 500'],['Ортопантомограмма','3 000'],['3D-томограмма (КТ)','7 500']],
+ 'Терапия':[['Лечение кариеса','7 000–11 000'],['Лечение канала (1 канал)','14 000'],['Перелечивание канала','от 19 000'],['Временная пломба','2 000']],
+ 'Гигиена':[['Профессиональная гигиена','6 500'],['Air Flow','4 000'],['Отбеливание Opalescence','28 000'],['Детская чистка','3 500']],
+ 'Хирургия и имплантация':[['Удаление зуба простое','5 000'],['Удаление зуба мудрости','от 12 000'],['Имплант Osstem','85 000'],['Имплант Straumann','135 000'],['Синус-лифтинг','от 60 000'],['Костная пластика','от 40 000']],
+ 'Протезирование':[['Коронка металлокерамика','22 000'],['Коронка цирконий','32 000'],['Винир E.max','38 000'],['Коронка на имплант','45 000']],
+ 'Ортодонтия':[['Элайнеры, лёгкий случай','180 000'],['Элайнеры, сложный случай','320 000'],['Брекеты металлические','150 000'],['Ретейнер','15 000']]};
+const SRV=['Консультация и план лечения — бесплатно','Профессиональная гигиена — 6 500 ₽','Лечение кариеса — от 7 000 ₽','Консультация имплантолога — бесплатно','Консультация ортодонта — 2 000 ₽','Детский приём — 3 000 ₽'];
+const H=[['Понедельник','9:00–21:00'],['Вторник','9:00–21:00'],['Среда','9:00–21:00'],['Четверг','9:00–21:00'],['Пятница','9:00–21:00'],['Суббота','10:00–16:00'],['Воскресенье','выходной']];
 
-/* мобильное меню */
-const mnu=$('#mnu'),bg=$('#bg');let mOpen=false;
-function menu(o){mOpen=o;document.documentElement.classList.toggle('mnu-o',o);bg.setAttribute('aria-expanded',o);
-  if(o){Kit.stop();gsap.set(mnu,{visibility:'visible'});gsap.to(mnu,{clipPath:'circle(150% at calc(100% - 50px) 40px)',duration:.8,ease:'expo.inOut'});gsap.fromTo($$('nav span',mnu),{yPercent:110},{yPercent:0,duration:.9,stagger:.05,delay:.25,ease:'expo.out'})}
-  else{Kit.start();gsap.to(mnu,{clipPath:'circle(0% at calc(100% - 50px) 40px)',duration:.6,ease:'expo.inOut',onComplete:()=>gsap.set(mnu,{visibility:'hidden'})})}}
-bg.addEventListener('click',()=>menu(!mOpen));
+/* ===== снимок (ОПТГ) ===== */
+const occl=x=>232-38*((x-500)/440)**2;
+const TY={1:[40,74,108,1],2:[35,70,100,1],3:[40,78,134,1],4:[43,70,100,2],5:[43,68,96,1],6:[62,66,84,3],7:[58,64,80,3],8:[54,58,68,2]};
+function teeth(){const out=[];const seq=[8,7,6,5,4,3,2,1,1,2,3,4,5,6,7,8];
+  const tot=seq.reduce((s,t)=>s+TY[t][0],0)+15*3.5;
+  for(const up of [1,0]){let x=500-tot/2;seq.forEach((t,i)=>{const w=TY[t][0];const q=up?(i<8?1:2):(i<8?4:3);out.push({n:q*10+t,t,up:!!up,cx:x+w/2,w});x+=w+3.5})}
+  return out}
+function geo(d){
+  const [w,ch,rl0,nr0]=TY[d.t];const low=!d.up;const nr=low?(d.t>=6?2:1):nr0;const rl=low?rl0*1.08:rl0;
+  const y0=occl(d.cx)+(low?5:-5);const tilt=((d.cx-500)/440)*(low?-7:7);const wn=w*.74;
+  return {w,ch,rl,nr,wn,y0,tilt,low,tf:`translate(${d.cx.toFixed(1)} ${y0.toFixed(1)}) rotate(${tilt.toFixed(2)})${low?' scale(1 -1)':''}`};
+}
+function crownPath(w,ch,wn){return `M${-wn/2} ${-ch} C${-w*.52} ${-ch*.66} ${-w*.53} ${-ch*.2} ${-w*.42} -3 Q${-w*.21} 4 0 -1 Q${w*.21} 4 ${w*.42} -3 C${w*.53} ${-ch*.2} ${w*.52} ${-ch*.66} ${wn/2} ${-ch}Z`}
+function roots(g){const {wn,ch,rl,nr}=g;const out=[];for(let i=0;i<nr;i++){const ox=nr===1?0:(i-(nr-1)/2)*(wn/nr)*.92;const rw=nr===1?wn*.78:wn/nr*.95;const tx=ox*1.4;
+  out.push({ox,tx,ty:-ch-rl,d:`M${ox-rw/2} ${-ch+8} C${ox-rw/2} ${-ch-rl*.55} ${tx-3} ${-ch-rl} ${tx} ${-ch-rl} C${tx+3} ${-ch-rl} ${ox+rw/2} ${-ch-rl*.55} ${ox+rw/2} ${-ch+8}Z`})}return out}
+function toothSVG(d,f,calc){
+  const g=geo(d),{w,ch,wn}=g,R=roots(g);let s='';
+  s+=`<g class="body">`;
+  s+=R.map(r=>`<path d="${r.d}" fill="url(#gD)" opacity=".92"/>`).join('');
+  s+=`<path d="${crownPath(w,ch,wn)}" fill="url(#gE)"/>`;
+  // пульпа и каналы
+  s+=`<path d="M${-w*.16} ${-ch*.34} Q0 ${-ch*.2} ${w*.16} ${-ch*.34} L${w*.11} ${-ch*.8} L${-w*.11} ${-ch*.8}Z" fill="#2a3a4f" opacity=".85"/>`;
+  const cc=f.includes('rct')?'#fff':'#2a3a4f',cw=f.includes('rct')?2.4:1.6;
+  s+=R.map(r=>`<path d="M${r.ox*.5} ${-ch*.78} Q${r.ox} ${-ch-g.rl*.5} ${r.tx} ${r.ty+6}" stroke="${cc}" stroke-width="${cw}" fill="none" opacity=".9"/>`).join('');
+  if(f.includes('crown'))s+=`<path d="${crownPath(w*1.04,ch*.96,wn*1.06)}" fill="#fbfdff" filter="url(#gl)"/>`;
+  if(f.includes('fill'))s+=`<path d="M${-w*.26} -6 Q${-w*.05} ${-ch*.5} ${w*.24} -7 Z" fill="#fff" filter="url(#gl)"/>`;
+  if(f.includes('car'))s+=`<ellipse cx="${w*.3}" cy="${-ch*.42}" rx="${w*.11}" ry="${ch*.13}" fill="#122033" opacity=".95" filter="url(#bl)"/>`;
+  if(f.includes('deep'))s+=`<ellipse cx="${-w*.12}" cy="${-ch*.5}" rx="${w*.18}" ry="${ch*.2}" fill="#101c2c" opacity=".95" filter="url(#bl)"/>`;
+  if(f.includes('les'))s+=R.map(r=>`<circle cx="${r.tx}" cy="${r.ty}" r="11" fill="#0b1420" opacity=".9" filter="url(#bl3)"/>`).join('');
+  s+=`</g>`;
+  if(calc){ // имплант на месте зуба
+    const sw=w*.36,top=-ch+2,bot=-ch-g.rl*.86;let th='';for(let y=top-8;y>bot+6;y-=7)th+=`<line x1="${-sw/2}" x2="${sw/2}" y1="${y}" y2="${y-3}" stroke="#9fb2c6" stroke-width="1.4"/>`;
+    s+=`<g class="imp" opacity="0"><path d="M${-sw/2} ${top} L${sw/2} ${top} L${sw*.36} ${bot} Q0 ${bot-8} ${-sw*.36} ${bot}Z" fill="#fff" filter="url(#gl)"/>${th}<rect x="${-sw*.32}" y="${top-2}" width="${sw*.64}" height="10" fill="#e9f1fa"/><path d="${crownPath(w,ch*.92,wn)}" fill="#f8fbff" filter="url(#gl)"/></g>`;
+  }
+  s+=`<rect class="hl" x="${-w/2-5}" y="${-ch-g.rl-8}" width="${w+10}" height="${ch+g.rl+16}" rx="12"/>`;
+  return {s,g};
+}
+function xray(svg,{findings={},marks={},calc=false}={}){
+  const T=teeth();
+  let s=`<defs>
+  <linearGradient id="gE" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f4f8fd"/><stop offset=".6" stop-color="#cbd8e7"/><stop offset="1" stop-color="#a9bbd0"/></linearGradient>
+  <linearGradient id="gD" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#a5b7cb"/><stop offset="1" stop-color="#6a809a"/></linearGradient>
+  <filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="bl"><feGaussianBlur stdDeviation="1.6"/></filter><filter id="bl3" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.5"/></filter>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter>
+  <filter id="soft2"><feGaussianBlur stdDeviation="1.1"/></filter>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0"/></filter>
+  <radialGradient id="vg" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient>
+  </defs>`;
+  // кость: верхняя и нижняя челюсть, ветви, пазухи
+  s+=`<g filter="url(#soft)" opacity=".95">
+  <path d="M40 ${occl(40)-20} Q500 120 960 ${occl(960)-20} L960 40 Q500 -10 40 40Z" fill="#26394f"/>
+  <path d="M60 ${occl(60)+24} Q500 300 940 ${occl(940)+24} L970 330 Q500 520 30 330Z" fill="#2c4058"/>
+  <path d="M20 60 L120 70 L140 360 L40 380Z" fill="#22344a"/><path d="M980 60 L880 70 L860 360 L960 380Z" fill="#22344a"/>
+  <ellipse cx="300" cy="70" rx="140" ry="52" fill="#0a121c"/><ellipse cx="700" cy="70" rx="140" ry="52" fill="#0a121c"/>
+  <path d="M90 418 Q500 470 910 418" stroke="#4a6380" stroke-width="18" fill="none"/>
+  </g>`;
+  s+=`<path d="M120 ${occl(120)+150} Q500 ${occl(500)+250} 880 ${occl(880)+150}" stroke="#16263a" stroke-width="9" fill="none" filter="url(#soft2)" opacity=".7"/>`;
+  s+=`<g filter="url(#soft2)">`;
+  const meta=[];
+  for(const d of T){const f=findings[d.n]||[];const r=toothSVG(d,f,calc);meta.push([d,r.g]);
+    s+=`<g class="t" data-n="${d.n}" tabindex="0" role="button" aria-label="Зуб ${d.n}" transform="${r.g.tf}">${r.s}</g>`}
+  s+=`</g>`;
+  // белая линия улыбки
+  let p='';for(let x=70;x<=930;x+=10)p+=(p?'L':'M')+x+' '+occl(x).toFixed(1);
+  s+=`<path class="smile" id="smile" d="${p}"/>`;
+  // отметки врача
+  for(const [d,g] of meta){const m=marks[d.n];if(!m)continue;const y=g.low?g.y0+g.ch+g.rl+20:g.y0-g.ch-g.rl-20;
+    s+=`<g class="mk${m==='ok'?' ok':''}" transform="translate(${d.cx.toFixed(1)} ${y.toFixed(1)})"><circle r="12"/><text y="4.5">${m==='ok'?'—':m}</text></g>`}
+  s+=`<rect width="1000" height="460" fill="url(#vg)" pointer-events="none"/><rect width="1000" height="460" filter="url(#grain)" pointer-events="none" opacity=".9"/>`;
+  s+=`<text class="xl" x="22" y="30">R</text><text class="xl" x="968" y="30">L</text><text class="xl" x="22" y="446">ОПТГ  18.12.2026  пациент: пример</text><text class="xl" x="978" y="446" text-anchor="end">Белая линия</text>`;
+  svg.innerHTML=s;
+  const fl=svg.closest('.film');if(fl&&fl.scrollWidth>fl.clientWidth)fl.scrollLeft=(fl.scrollWidth-fl.clientWidth)/2;
+  const sm=$('#smile',svg);if(sm&&!RM){const L=sm.getTotalLength();sm.style.strokeDasharray=L;sm.style.strokeDashoffset=L;sm.getBoundingClientRect();sm.style.transition='stroke-dashoffset 2.2s .5s cubic-bezier(.6,0,.2,1)';sm.style.strokeDashoffset='0'}
+}
 
-/* ---------- переходы между страницами ---------- */
-const pt=$('#pt'),ptp=$('#ptp');
-document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.defaultPrevented)return;const h=a.getAttribute('href');
-  if(a.target==='_blank'||e.metaKey||e.ctrlKey||e.shiftKey||!/^[\w-]+\.html/.test(h))return;
-  const [file,hash]=h.split('#');
-  if(file===here){e.preventDefault();if(mOpen)menu(false);if(hash&&$('#'+hash))Kit.scrollTo($('#'+hash),{offset:-150});else Kit.scrollTo(0);return}
-  if(reduce)return;
-  e.preventDefault();
-  pt.classList.remove('off');gsap.set(ptp,{strokeDashoffset:0});gsap.set('.pt-t',{opacity:1,y:0});
-  gsap.fromTo(pt,{yPercent:100},{yPercent:0,duration:.65,ease:'expo.inOut',onComplete:()=>location.href=h})});
-addEventListener('pageshow',e=>{if(e.persisted){gsap.set(pt,{yPercent:-100});pt.classList.add('off')}});
+/* ===== окно записи ===== */
+const dlg=$('#dlg');
+if(dlg){
+  $('#bS').innerHTML=SRV.map(x=>`<option>${x}</option>`).join('');
+  $('#bD').innerHTML='<option value="">Любой врач</option>'+DOCS.map((d,i)=>`<option value="${i}">${d[0]}, ${d[1].toLowerCase()}</option>`).join('');
+  const DN=['вс','пн','вт','ср','чт','пт','сб'],MN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  const days=[];for(let i=1;days.length<6&&i<14;i++){const d=new Date();d.setDate(d.getDate()+i);if(d.getDay())days.push(d)}
+  const TM=['09:00','10:00','11:30','13:00','14:30','16:00','17:30','19:00'];let di=0,ti=null;
+  const busy=(a,b)=>((a*7+b*13+3)%5)===0;
+  const drawD=()=>{$('#bDays').innerHTML=days.map((d,i)=>`<button type="button" role="radio" aria-checked="${i===di}" data-i="${i}">${d.getDate()} ${MN[d.getMonth()].slice(0,3)}<small>${DN[d.getDay()]}</small></button>`).join('');
+    const sat=days[di].getDay()===6;$('#bTimes').innerHTML=TM.map((t,j)=>{const off=busy(di,j)||(sat&&(j<1||j>4));return `<button type="button" role="radio" aria-checked="${ti===j}" data-j="${j}"${off?' disabled':''}>${t}</button>`}).join('')};
+  drawD();
+  $('#bDays').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;di=+b.dataset.i;ti=null;drawD()});
+  $('#bTimes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;ti=+b.dataset.j;drawD()});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-book]');if(!b)return;e.preventDefault();
+    $('#bk').hidden=false;$('#bkOk').hidden=true;$('#bErr').hidden=true;
+    if(b.dataset.doc)$('#bD').value=b.dataset.doc;if(b.dataset.srv)$('#bS').selectedIndex=+b.dataset.srv;
+    dlg.showModal();nav.classList.remove('open')});
+  $('#bkX').addEventListener('click',()=>dlg.close());
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+  $('#bk').addEventListener('submit',e=>{e.preventDefault();const n=$('#bN').value.trim(),p=$('#bP').value.trim(),er=$('#bErr');
+    const m=ti===null?'Выберите время.':!n||!p?'Напишите имя и телефон — администратор позвонит подтвердить.':'';er.textContent=m;er.hidden=!m;if(m)return;
+    const d=days[di];$('#bk').hidden=true;const ok=$('#bkOk');ok.hidden=false;
+    ok.innerHTML=`<p class="big">Ждём вас ${d.getDate()} ${MN[d.getMonth()]} в ${TM[ti]}</p><p>${esc(n)}, администратор позвонит в течение часа, чтобы подтвердить. Если станет страшно — просто скажите об этом врачу. Это нормально.</p><button class="btn" type="button" id="bkC">Хорошо</button>`;
+    $('#bkC').addEventListener('click',()=>dlg.close())});
+}
 
-/* ---------- запись: 4 шага ---------- */
-const md=$('#md'),mb=$('#mb'),mc=$('#mc');let B={},bOpen=false,lastF;
-const DN=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
-const busy=(d,t)=>((d*7+t*13+((B.doc??0)+1)*5)%5)===0;
-function step(n,dir=1){B.n=n;
-  gsap.to('#prg',{scaleX:(n+1)/4,duration:.6,ease:'expo.out'});
-  $$('#stl span').forEach((s,i)=>s.classList.toggle('on',i<=n));
-  let h='';
-  if(n===0)h=`<p class="mq2">Что нужно?</p><div class="ch">${SRV.map((s,i)=>`<button type="button" data-v="${i}" class="${B.srv===i?'on':''}">${s[0]}<small>${s[1]}</small></button>`).join('')}</div>`;
-  if(n===1)h=`<p class="mq2">К какому врачу?</p><div class="ch"><button type="button" data-v="-1" class="${B.doc===-1?'on':''}">Любой свободный врач<small>быстрее всего</small></button>${DOCS.map((d,i)=>`<button type="button" data-v="${i}" class="${B.doc===i?'on':''}">${d[0]}<small>${d[1]}</small></button>`).join('')}</div><div class="nav2"><button class="btn o" type="button" data-go="0">← Назад</button></div>`;
-  if(n===2){const t0=new Date();B.ds=[...Array(14)].map((_,i)=>{const d=new Date(t0);d.setDate(t0.getDate()+i+1);return d});
-    h=`<p class="mq2">Когда удобно?</p><div class="dates">${B.ds.map((d,i)=>`<button type="button" data-i="${i}" ${d.getDay()===0?'disabled':''} class="${B.di===i?'on':''}">${DN[d.getDay()]}<b>${d.getDate()}</b></button>`).join('')}</div><div class="times" id="tm"></div><div class="nav2"><button class="btn o" type="button" data-go="1">← Назад</button><button class="btn" type="button" id="nx" disabled>Далее</button></div>`}
-  if(n===3){const d=B.date;h=`<div class="sum"><b>${SRV[B.srv][0]}</b><br>${B.doc>=0?DOCS[B.doc][0]:'Любой свободный врач'}<br>${DN[d.getDay()]}, ${d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})} в ${B.t}</div>
-    <form class="fb" id="bf" novalidate><input type="text" placeholder="Имя*" required autocomplete="name"><input type="tel" placeholder="Телефон*" required autocomplete="tel"><label><input type="checkbox" checked> Напомнить за день в Telegram</label></form><div class="nav2"><button class="btn o" type="button" data-go="2">← Назад</button><button class="btn" type="button" id="bgo">Записаться</button></div>`}
-  mc.innerHTML=h;
-  if(n===2)times();
-  if(!reduce)gsap.from(mc.children,{x:40*dir,opacity:0,duration:.55,stagger:.05,ease:'expo.out'});
-  if(!reduce&&n<2)gsap.from($$('.ch button',mc),{y:14,opacity:0,duration:.5,stagger:.025,ease:'expo.out',delay:.05})}
-function times(){const T=['09:00','10:00','11:30','13:00','14:30','16:00','17:30','19:00'],tm=$('#tm');
-  tm.innerHTML=B.di==null?'<p class="mq2" style="grid-column:1/-1;margin:0">Выберите дату</p>':T.map((t,j)=>`<button type="button" data-t="${t}" ${busy(B.di,j)?'disabled':''} class="${B.t===t?'on':''}">${t}</button>`).join('');
-  $('#nx').disabled=!(B.di!=null&&B.t)}
-mc.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.go){step(+b.dataset.go,-1);return}
-  if(B.n===0&&b.dataset.v){B.srv=+b.dataset.v;b.classList.add('on');setTimeout(()=>step(B.doc!=null?2:1),180);return}
-  if(B.n===1&&b.dataset.v){B.doc=+b.dataset.v;b.classList.add('on');setTimeout(()=>step(2),180);return}
-  if(B.n===2){if(b.dataset.i){B.di=+b.dataset.i;B.date=B.ds[B.di];B.t=null;$$('.dates button',mc).forEach(x=>x.classList.toggle('on',x===b));times();if(!reduce)gsap.from($$('#tm button'),{scale:.8,opacity:0,duration:.4,stagger:.02,ease:'back.out(2)'})}
-    else if(b.dataset.t){B.t=b.dataset.t;$$('#tm button').forEach(x=>x.classList.toggle('on',x===b));$('#nx').disabled=false}
-    else if(b.id==='nx')step(3);return}
-  if(B.n===3&&b.id==='bgo'){let ok=true;$$('#bf [required]').forEach(i=>{const bad=!i.value.trim();i.classList.toggle('err',bad);if(bad)ok=false});
-    if(!ok){if(!reduce)gsap.fromTo('#bf .err',{x:-8},{x:0,duration:.5,ease:'elastic.out(1,.3)'});return}
-    const d=B.date;$('#mt').textContent='Вы записаны!';gsap.to('#prg',{scaleX:1,duration:.5});
-    mc.innerHTML=`<div class="done"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="48"/><path id="okp" d="M28 49 L42 63 L69 35"/></svg><p>Ждём вас ${d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})} в ${B.t}.<br>Администратор позвонит, чтобы подтвердить визит.</p><button class="btn" type="button" id="cl" style="margin-top:24px">Отлично</button></div>`;
-    $('#cl').onclick=closeB;
-    if(!reduce){const p=$('#okp'),L=p.getTotalLength();gsap.fromTo('.done circle',{scale:0,transformOrigin:'center'},{scale:1,duration:.7,ease:'back.out(2)'});gsap.fromTo(p,{strokeDasharray:L,strokeDashoffset:L},{strokeDashoffset:0,duration:.6,delay:.3,ease:'power2.out'})}}});
-function openB(pre){B={};if(pre)Object.assign(B,pre);bOpen=true;lastF=document.activeElement;$('#mt').textContent='Запись на приём';
-  if(mOpen)menu(false);md.classList.add('op');Kit.stop();
-  step(B.srv!=null?(B.doc!=null?2:1):0);
-  if(!reduce){gsap.to('#mdbg',{opacity:1,duration:.4});gsap.fromTo(mb,{y:80,opacity:0,scale:.96},{y:0,opacity:1,scale:1,duration:.8,ease:'expo.out'})}else gsap.set('#mdbg',{opacity:1});
-  $('#mx').focus({preventScroll:true})}
-function closeB(){if(!bOpen)return;bOpen=false;
-  const done=()=>{md.classList.remove('op');Kit.start();lastF&&lastF.focus&&lastF.focus({preventScroll:true})};
-  if(reduce)return done();
-  gsap.to('#mdbg',{opacity:0,duration:.35});gsap.to(mb,{y:60,opacity:0,duration:.35,ease:'power2.in',onComplete:done})}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-book]');if(!b)return;e.preventDefault();const v=b.dataset.book;
-  openB(!v?null:v.startsWith('s')?{srv:+v.slice(1)}:{doc:+v})});
-$('#mx').onclick=closeB;$('#mdbg').onclick=closeB;
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(bOpen)closeB();else if(mOpen)menu(false)});
-
-/* ---------- контент страниц ---------- */
+/* ===== главная ===== */
 if(PAGE==='home'){
-  $('#srvg').innerHTML=S.map((s,i)=>`<a class="sc" href="services.html#${s[0]}" style="--c:${s[1]}"><span class="n">0${i+1}<span class="ar">↗</span></span><h3>${s[2]}</h3><p>${s[3]}</p><span class="pr">${s[4]}</span></a>`).join('');
-  $('#docs').innerHTML=DOCS.slice(0,4).map(docCard).join('');
-  const R=[['Боялась стоматологов с детства. Здесь впервые лечила зуб и не почувствовала укол. Мария — волшебница.','Наталья','лечение кариеса'],
-  ['Поставил два импланта. Андрей заранее показал 3D-план и посчитал всё до рубля. Никаких «доплат».','Игорь','имплантация'],
-  ['Водим сюда сына — он сам просится к «доктору Оле», потому что там мультики на потолке.','Анна и Марк','детский приём'],
-  ['Элайнеры за 10 месяцев. Удобно, что контроль можно проходить раз в 6 недель.','Дарья','элайнеры'],
-  ['Записался онлайн в 23:00, утром уже был на приёме. Объяснили всё по-русски, без спешки.','Павел','консультация'],
-  ['Сделали гигиену и отбеливание перед свадьбой. Чувствительности не было вообще.','Милана','отбеливание']];
-  const rv=R.map(([t,n,s])=>`<article class="rc"><span class="s">★★★★★</span><p>${t}</p><div><b>${n}</b><br><small>${s}</small></div></article>`).join('');
-  $('#rv1').innerHTML=rv;$('#rv2').innerHTML=rv;
-  $$('.wc').forEach((c,i)=>c.style.setProperty('--i',i));
+  const F={16:['fill','car'],25:['car'],46:['deep','les'],36:['fill'],27:['crown','rct'],17:['fill']};
+  const CASE=[[16,1,'Кариес под старой пломбой','Заменить пломбу',9000],[25,2,'Кариес между зубами','Пломба',7000],[46,3,'Глубокий кариес, воспаление у корня','Лечить канал и восстановить зуб',23000]];
+  const NO=[[36,'Старая пломба держится','Не трогаем'],[27,'Коронка в порядке','Не трогаем'],['38, 48','Зубы мудрости растут ровно','Удалять не нужно'],['—','Отбеливание','По снимку повода нет']];
+  const marks={16:1,25:2,46:3,36:'ok',27:'ok',38:'ok',48:'ok'};
+  const svg=$('#xr');xray(svg,{findings:F,marks});
+  const sum=CASE.reduce((s,c)=>s+c[4],0);
+  $('#plan').innerHTML=`<h2>План лечения</h2><p class="who">Пример. Ваш будет таким же — с ценой у каждого пункта.</p>
+   <p class="h">Нужно</p><ul>${CASE.map(([n,k,w,d,p])=>`<li data-n="${n}"><b>${n}</b><span class="w">${d}</span><em>${rub(p)}</em><span class="d">${w}</span></li>`).join('')}</ul>
+   <p class="h">Не нужно — и мы так и пишем</p><ul>${NO.map(([n,w,d])=>`<li class="no" data-n="${String(n).split(',')[0]}"><b>${n}</b><span class="w"><s>${d==='Не трогаем'||d==='Удалять не нужно'?w:w}</s></span><em>0 ₽</em><span class="d">${d}</span></li>`).join('')}</ul>
+   <div class="tot"><span>Итого по плану<br>или ${rub(Math.ceil(sum/6))} в месяц, рассрочка 0 %</span><b>${rub(sum)}</b></div>`;
+  const cap=$('#film figcaption'),cap0=cap.textContent;
+  const info=n=>{const c=CASE.find(x=>x[0]==n);if(c)return `Зуб ${n}: ${c[2].toLowerCase()}. ${c[3]} — ${rub(c[4])}.`;const o=NO.find(x=>String(x[0]).split(', ').includes(String(n)));if(o)return `Зуб ${n}: ${o[1].toLowerCase()}. ${o[2]}.`;return `Зуб ${n}: здоров. Ничего не делаем.`};
+  const hi=n=>{$$('.t',svg).forEach(t=>t.classList.toggle('on',t.dataset.n==n));$$('#plan li').forEach(l=>l.classList.toggle('on',l.dataset.n==n));cap.textContent=n?info(n):cap0};
+  svg.addEventListener('pointerover',e=>{const t=e.target.closest('.t');if(t)hi(t.dataset.n)});
+  svg.addEventListener('pointerleave',()=>hi(null));
+  svg.addEventListener('focusin',e=>{const t=e.target.closest('.t');if(t)hi(t.dataset.n)});
+  svg.addEventListener('click',e=>{const t=e.target.closest('.t');if(t)hi(t.dataset.n)});
+  $('#plan').addEventListener('pointerover',e=>{const l=e.target.closest('li');if(l)hi(l.dataset.n)});
+  $('#plan').addEventListener('click',e=>{const l=e.target.closest('li');if(l)hi(l.dataset.n)});
+  // по секундам
+  const TL=[['0:00','Гель на десну','Холодок и вкус мяты. Укола ещё нет.'],['0:40','Анестезия по капле','Компьютер подаёт анестетик медленнее, чем ткань успевает почувствовать давление.'],['3:00','Щека «ватная»','Так и должно быть. Пройдёт через два часа.'],['3:30','Начинаем','Поднимите левую руку — врач остановится сразу, без вопросов.',1],['+10 мин','Пауза','Каждые десять минут: прополоскать рот и выдохнуть.'],['Конец','Снимок «после»','Врач показывает результат и говорит, когда можно есть.']];
+  const tl=$('#tl');tl.innerHTML=TL.map(([t,b,p,h])=>`<li${h?' class="hn"':''}><time>${t}</time><div><b>${b}</b><p>${p}</p></div></li>`).join('');
+  new IntersectionObserver((en,o)=>{if(!en[0].isIntersecting)return;o.disconnect();tl.style.setProperty('--p',1);$$('li',tl).forEach((l,i)=>setTimeout(()=>l.classList.add('on'),RM?0:i*360))},{threshold:.4}).observe(tl);
+  $('#ds').innerHTML=DOCS.map(([n,r,y,ph])=>`<figure><img src="img/${ph}.webp" alt="${n}" loading="lazy"><figcaption>${n}<span>${r}, ${y} лет</span></figcaption></figure>`).join('');
 }
+
+/* ===== услуги ===== */
 if(PAGE==='services'){
-  $('#list').innerHTML=S.map(([id,c,h,p,,L],i)=>`<article class="sv" id="${id}"><div class="sv-v" style="--c:${c}"><span class="nm">0${i+1} / 06</span><span class="big">0${i+1}</span><svg viewBox="0 0 400 560" aria-hidden="true"><path d="${TOOTH}"/></svg></div><div class="sv-c"><h2>${h}</h2><p>${p}</p><ul>${L.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul><button class="btn" type="button" data-book="s${[2,3,4,1,0,5][i]}">Записаться</button></div></article>`).join('');
-  $$('#tabs a').forEach(a=>a.dataset.offset=-150);
-  /* зубная арка */
-  const arch=$('#arch'),UP=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],LO=[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
-  const pos=(k,low)=>{const th=Math.PI*(.96-k*.92/15);return{x:50+43*Math.cos(th),y:low?54+44*Math.sin(th):46-44*Math.sin(th),r:low?(th*180/Math.PI-90):(90-th*180/Math.PI)}};
-  arch.insertAdjacentHTML('beforeend',[...UP.map((n,k)=>[n,pos(k,0)]),...LO.map((n,k)=>[n,pos(k,1)])].map(([n,p])=>`<button type="button" data-n="${n}" data-r="${p.r.toFixed(1)}" style="left:${p.x.toFixed(2)}%;top:${p.y.toFixed(2)}%" aria-pressed="false" aria-label="Зуб ${n}">${n}</button>`).join(''));
-  const tb=$$('button',arch);tb.forEach(b=>gsap.set(b,{rotation:+b.dataset.r}));
-  const sel=new Set(),tp={v:0};
-  function sum(){const k=sel.size,v=(85000+45000)*k*(k>=4?.9:1);$('#tn').textContent=k;
-    gsap.to(tp,{v,duration:reduce?0:.8,ease:'power3.out',overwrite:true,onUpdate:()=>$('#tp').textContent=fmt(tp.v)});
-    gsap.to('#td',{scale:k>=4?1:0,duration:reduce?0:.5,ease:k>=4?'back.out(3)':'power2.in'})}
-  arch.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;
-    sel.has(n)?sel.delete(n):sel.add(n);const on=sel.has(n);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
-    if(!reduce)gsap.fromTo(b,{scale:on?1.35:.8},{scale:1,duration:.6,ease:'elastic.out(1,.4)'});sum()});
-  $('#tclr').addEventListener('click',()=>{sel.clear();tb.forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed',false)});sum()});
+  $('#stabs').innerHTML=S.map(s=>`<a href="#${s[0]}">${s[1]}</a>`).join('');
+  $('#srv').innerHTML=S.map(([id,t,d,f,l,doc],i)=>`<article class="sv" id="${id}"><div><h2>${t}</h2><p class="from">${f}</p><p>${d}</p><button class="btn" type="button" data-book data-doc="${doc}" data-srv="${i===1?3:i===2?4:i===3?1:i===5?5:2}">Записаться</button></div><ul>${l.map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('')}</ul></article>`).join('');
+  const svg=$('#xr2');xray(svg,{calc:true});const sel=new Set();
+  const PER=85000+45000;
+  const draw=()=>{const n=sel.size;const s=$('#csum');
+    if(!n){s.innerHTML='<p class="n">Нажмите на зуб на снимке — на его месте появится имплант.</p>';return}
+    const base=n*PER,disc=n>=4?Math.round(base*.1):0,tot=base-disc;
+    s.innerHTML=`<p class="n">Выбрано: ${n} — ${[...sel].sort().join(', ')}</p><p class="s">${rub(tot)}</p>${disc?`<p class="d">скидка 10 %: −${rub(disc)}</p>`:''}<p class="n">или ${rub(Math.ceil(tot/6))} в месяц</p><button class="btn hn" type="button" data-book data-doc="1" data-srv="3">К имплантологу</button><button class="x" type="button" id="crs">Сбросить</button>`;
+    $('#crs').addEventListener('click',()=>{sel.clear();$$('.t',svg).forEach(t=>set(t,false));draw()})};
+  const set=(t,on)=>{$('.body',t).style.opacity=on?'.12':'1';$('.imp',t).style.opacity=on?'1':'0';t.setAttribute('aria-pressed',String(on))};
+  const tog=t=>{const n=t.dataset.n;const on=!sel.has(n);on?sel.add(n):sel.delete(n);set(t,on);draw()};
+  svg.addEventListener('click',e=>{const t=e.target.closest('.t');if(t)tog(t)});
+  svg.addEventListener('keydown',e=>{const t=e.target.closest('.t');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tog(t)}});
+  $$('.t',svg).forEach(t=>t.setAttribute('aria-pressed','false'));
+  draw();
 }
-if(PAGE==='doctors'){
-  const cats=['Все',...new Set(DOCS.map(d=>d[4]))],fl=$('#fl'),flp=$('#flp');
-  fl.insertAdjacentHTML('beforeend',cats.map((c,i)=>`<button type="button" class="${i?'':'on'}">${c}</button>`).join(''));
-  $('#docs').innerHTML=DOCS.map(docCard).join('');
-  const chip=(b,d)=>gsap.to(flp,{x:b.offsetLeft,y:b.offsetTop,width:b.offsetWidth,height:b.offsetHeight,duration:d??.5,ease:'expo.out'});
-  const chipOn=()=>chip($('button.on',fl),0);document.fonts.ready.then(chipOn);addEventListener('resize',chipOn);
-  fl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.classList.contains('on'))return;
-    $$('button',fl).forEach(x=>x.classList.toggle('on',x===b));chip(b);const c=b.textContent,cards=$$('.dc');
-    const apply=()=>{cards.forEach(x=>x.hidden=!(c==='Все'||x.dataset.c===c));const vis=cards.filter(x=>!x.hidden);
-      if(!reduce)gsap.fromTo(vis,{y:50,opacity:0,rotate:2},{y:0,opacity:1,rotate:0,duration:.8,stagger:.07,ease:'expo.out'});ScrollTrigger.refresh()};
-    reduce?apply():gsap.to(cards.filter(x=>!x.hidden),{y:-20,opacity:0,duration:.25,stagger:.03,onComplete:apply})});
-}
+
+/* ===== цены ===== */
 if(PAGE==='prices'){
-  const P={'Диагностика':[['Консультация и план лечения','0'],['Прицельный снимок','1 500'],['Ортопантомограмма','3 000'],['3D-томограмма (КТ)','7 500']],
-  'Терапия':[['Лечение кариеса','7 000–11 000'],['Лечение канала (1 канал)','14 000'],['Перелечивание канала','от 19 000'],['Временная пломба','2 000']],
-  'Гигиена':[['Профессиональная гигиена','6 500'],['Air Flow','4 000'],['Отбеливание Opalescence','28 000'],['Детская чистка','3 500']],
-  'Хирургия и имплантация':[['Удаление зуба простое','5 000'],['Удаление зуба мудрости','от 12 000'],['Имплант Osstem','85 000'],['Имплант Straumann','135 000'],['Синус-лифтинг','от 60 000'],['Костная пластика','от 40 000']],
-  'Протезирование':[['Коронка металлокерамика','22 000'],['Коронка цирконий','32 000'],['Винир E.max','38 000'],['Коронка на имплант','45 000']],
-  'Ортодонтия':[['Элайнеры, лёгкий случай','180 000'],['Элайнеры, сложный случай','320 000'],['Брекеты металлические','150 000'],['Ретейнер','15 000']]};
-  let mode=0;const pl=$('#pl');
-  const price=p=>p==='0'?'Бесплатно':mode?p.replace(/\d[\d ]*\d|\d/g,m=>fmt(Math.ceil(+m.replace(/\s/g,'')/60)*10))+' ₽/мес':p+' ₽';
-  pl.innerHTML=Object.entries(P).map(([g,L],gi)=>`<div class="pg${gi<2?' op':''}" data-g="${gi}"><button class="pg-h" type="button" aria-expanded="${gi<2}">${g}<small>${L.length} позиций</small><i></i></button><div class="pg-b"><div class="pg-in">${L.map(([n,p])=>`<div class="prw" data-n="${n.toLowerCase()}" data-p="${p}"><span>${n}</span><b>${price(p)}</b></div>`).join('')}</div></div></div>`).join('');
-  const groups=$$('.pg',pl);
-  function tog(g,o,a=true){g.classList.toggle('op',o);$('.pg-h',g).setAttribute('aria-expanded',o);const b=$('.pg-b',g);
-    if(reduce||!a){b.style.height=o?'auto':'0';return}
-    gsap.fromTo(b,{height:b.offsetHeight},{height:o?'auto':0,duration:.6,ease:'expo.inOut',onComplete:()=>ScrollTrigger.refresh()});
-    if(o)gsap.from($$('.prw:not([hidden])',g),{x:-20,opacity:0,duration:.5,stagger:.04,ease:'expo.out',delay:.1})}
-  pl.addEventListener('click',e=>{const h=e.target.closest('.pg-h');if(h){const g=h.parentElement;tog(g,!g.classList.contains('op'))}});
-  const q=$('#q');
-  function draw(){const v=q.value.trim().toLowerCase();let any=0;$('.srch').classList.toggle('has',!!v);
-    const rx=v?new RegExp('('+v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'):null;
-    groups.forEach((g,gi)=>{let k=0;$$('.prw',g).forEach(r=>{const hit=!v||r.dataset.n.includes(v);r.hidden=!hit;if(hit)k++;
-      const sp=$('span',r),t=sp.textContent;sp.innerHTML=rx?t.replace(rx,'<mark>$1</mark>'):t});
-      g.hidden=!k;if(k)any=1;if(v&&k&&!g.classList.contains('op'))tog(g,true,false);if(!v)tog(g,gi<2,false)});
-    $('#none').hidden=!!any;ScrollTrigger.refresh()}
-  q.addEventListener('input',draw);$('#qx').addEventListener('click',()=>{q.value='';draw();q.focus()});
-  const tg=$('#tg'),tgp=$('#tgp');const pill=(b,d)=>gsap.to(tgp,{x:b.offsetLeft-5,width:b.offsetWidth,duration:d??.5,ease:'expo.out'});
-  const pillOn=()=>pill($('button.on',tg),0);document.fonts.ready.then(pillOn);addEventListener('resize',pillOn);
-  tg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.classList.contains('on'))return;$$('button',tg).forEach(x=>x.classList.toggle('on',x===b));pill(b);mode=+b.dataset.m;
-    const bs=$$('.prw b',pl);bs.forEach(x=>x.textContent=price(x.parentElement.dataset.p));
-    if(!reduce)gsap.fromTo(bs.filter(x=>x.offsetParent),{yPercent:70,opacity:0},{yPercent:0,opacity:1,duration:.5,stagger:.012,ease:'expo.out'})});
+  let R=1,cat=null;const q=$('#q');
+  $('#cats').innerHTML=['Все',...Object.keys(P)].map((c,i)=>`<button type="button" aria-pressed="${i===0}" data-c="${i?c:''}">${c}</button>`).join('');
+  const per=s=>{if(s==='0')return 'бесплатно';if(R===1)return s+' ₽';return s.replace(/\d[\d ]*/g,m=>Math.ceil(+m.replace(/ /g,'')/6).toLocaleString('ru-RU').replace(/ /g,' '))+' ₽ в мес'};
+  const hl=(t,w)=>{if(!w)return esc(t);const i=t.toLowerCase().indexOf(w);return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+w.length))+'</mark>'+esc(t.slice(i+w.length))};
+  function draw(){const w=q.value.trim().toLowerCase();let any=false;
+    $('#plist').innerHTML=Object.entries(P).filter(([c])=>!cat||c===cat).map(([c,l])=>{const r=l.filter(([n])=>!w||n.toLowerCase().includes(w));if(!r.length)return '';any=true;
+      return `<div class="pg"><h2>${c}</h2>${r.map(([n,p])=>`<p class="pr"><span>${hl(n,w)}</span><span>${per(p)}</span></p>`).join('')}</div>`}).join('');
+    $('#empty').hidden=any}
+  q.addEventListener('input',draw);
+  $('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c||null;$$('#cats button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));draw()});
+  $$('.sw button').forEach(b=>b.addEventListener('click',()=>{R=+b.dataset.r;$$('.sw button').forEach(x=>x.setAttribute('aria-checked',String(x===b)));draw()}));
+  draw();
 }
+
+/* ===== врачи ===== */
+if(PAGE==='doctors'){
+  $('#dl').innerHTML=DOCS.map(([n,r,y,ph,q],i)=>`<article class="dc"><img src="img/${ph}.webp" alt="${n}" loading="lazy"><h2>${n}</h2><p class="r">${r}, стаж ${y} лет</p><p class="q">«${q}»</p><button class="btn ghost dk sm" type="button" data-book data-doc="${i}">Записаться к врачу</button></article>`).join('');
+}
+
+/* ===== контакты ===== */
 if(PAGE==='contacts'){
-  const H=[['Понедельник','9:00–21:00'],['Вторник','9:00–21:00'],['Среда','9:00–21:00'],['Четверг','9:00–21:00'],['Пятница','9:00–21:00'],['Суббота','10:00–16:00'],['Воскресенье','выходной']];
-  const now=new Date(),wd=(now.getDay()+6)%7,h=now.getHours();
-  $('#hr').innerHTML=H.map(([d,t],i)=>`<span class="${i===wd?'now':''}">${d}</span><span class="${i===wd?'now':''}">${t}</span>`).join('');
-  const open=wd<5?h>=9&&h<21:wd===5?h>=10&&h<16:false;
-  if(!open){$('#op').classList.add('cl');$('#op em').textContent='Сейчас закрыто — запишитесь онлайн'}
-  $('#f').addEventListener('submit',e=>{e.preventDefault();let ok=true;$$('#f [required]').forEach(i=>{const b=!i.value.trim();i.classList.toggle('err',b);if(b)ok=false});
-    if(!ok){if(!reduce)gsap.fromTo('#f .err',{x:-8},{x:0,duration:.5,ease:'elastic.out(1,.3)'});return}
-    e.target.hidden=true;const o=$('#ok');o.hidden=false;ScrollTrigger.refresh();
-    if(!reduce){gsap.from('.ok-c',{scale:0,rotate:-90,duration:.8,ease:'back.out(2)'});gsap.from($$('.ok h3, .ok p'),{y:30,opacity:0,duration:.8,stagger:.08,delay:.15,ease:'expo.out'})}});
+  let d=new Date();try{d=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Moscow'}))}catch(e){}
+  const wd=(d.getDay()+6)%7,hm=d.getHours()+d.getMinutes()/60;
+  const [o,c]=wd<5?[9,21]:wd===5?[10,16]:[0,0];const open=hm>=o&&hm<c;
+  const now=$('#now');now.textContent=open?`Открыто до ${c}:00`:wd===6?'Сегодня выходной. Завтра с 9:00':`Закрыто. Откроемся ${wd===5?'в понедельник в 9:00':'завтра в '+(wd===4?'10:00':'9:00')}`;now.classList.toggle('cl',!open);
+  $('#hrs').insertAdjacentHTML('beforeend',H.map(([a,b],i)=>`<tr${i===wd?' class="tdy"':''}><td>${a}</td><td>${b}</td></tr>`).join(''));
+  $('#qf').addEventListener('submit',e=>{e.preventDefault();const n=$('#qn').value.trim(),c=$('#qc').value.trim();$('#qErr').hidden=!!(n&&c);if(!n||!c)return;
+    $('#qf').hidden=true;const ok=$('#qOk');ok.hidden=false;ok.innerHTML=`<p class="big">Спасибо, ${esc(n)}</p><p>Вопрос у администратора. Ответим в течение часа в рабочее время.</p>`;ok.focus()});
 }
-
-/* ---------- reduced motion: всё статично ---------- */
-if(reduce){pt.classList.add('off');gsap.set('#mk',{scaleX:1});return}
-
-/* ---------- вход на страницу ---------- */
-const HOME=PAGE==='home';
-let hs;
-if(HOME){hs=new SplitText('#ht',{type:'words',mask:'words'});gsap.set(hs.words,{yPercent:110});gsap.set('#mk',{scaleX:0});gsap.set('#hph',{clipPath:'inset(100% 0 0 0 round 32px)'});gsap.set('#hph img',{scale:1.3})}
-else if($('#pht')){hs=new SplitText('#pht',{type:'words,chars',mask:'chars'});gsap.set(hs.chars,{yPercent:110})}
-gsap.set('.hu',{y:30,opacity:0});gsap.set('#hdw',{yPercent:-160});
-Kit.stop();
-const PL=ptp.getTotalLength();
-const tl=gsap.timeline();
-if(HOME){gsap.set(ptp,{strokeDasharray:PL,strokeDashoffset:PL});gsap.set('.pt-t',{opacity:0,y:16});
-  tl.to(ptp,{strokeDashoffset:0,duration:1.4,ease:'power2.inOut'}).to('.pt-t',{opacity:1,y:0,duration:.6,ease:'expo.out'},.6)
-    .to(ptp,{fill:'#fff',duration:.35},'-=.1').to({},{duration:.15})}
-else{gsap.set(ptp,{strokeDasharray:PL,strokeDashoffset:0});tl.to({},{duration:.1})}
-tl.to(pt,{yPercent:-100,duration:.9,ease:'expo.inOut'})
-  .add(()=>{Kit.start();Kit.release();intro()},'-=.45')
-  .add(()=>{pt.classList.add('off');gsap.set(ptp,{fill:'none'})});
-function intro(){const t=gsap.timeline();
-  t.to('#hdw',{yPercent:0,duration:1,ease:'expo.out'},0);
-  if(HOME)t.to(hs.words,{yPercent:0,duration:1.2,stagger:.06,ease:'expo.out'},0)
-    .to('#mk',{scaleX:1,duration:.9,ease:'expo.inOut'},.75)
-    .to('#hph',{clipPath:'inset(0% 0 0 0 round 32px)',duration:1.4,ease:'expo.inOut'},.2).to('#hph img',{scale:1,duration:2,ease:'expo.out'},.4);
-  else if(hs)t.to(hs.chars,{yPercent:0,duration:1.1,stagger:.025,ease:'expo.out'},0);
-  t.to('.hu',{y:0,opacity:1,duration:1.1,stagger:.08,ease:'expo.out'},.35);
-  if(PAGE==='contacts')mapIn();
 }
-
-Kit.ready(()=>{
-/* фото в герое — лёгкий 3D-наклон за мышью */
-if(HOME&&fine){const ph=$('#hph'),rx=gsap.quickTo(ph,'rotationX',{duration:.6}),ry=gsap.quickTo(ph,'rotationY',{duration:.6});gsap.set(ph,{transformPerspective:900});
-  ph.addEventListener('mousemove',e=>{const r=ph.getBoundingClientRect();ry((e.clientX-r.left)/r.width*10-5);rx(-((e.clientY-r.top)/r.height*10-5))});
-  ph.addEventListener('mouseleave',()=>{rx(0);ry(0)})}
-
-if(HOME){
-/* ---------- СИГНАТУРА: зуб раскладывается на слои ---------- */
-const thr=$('#thr');thr.innerHTML=`<path d="${[...Array(22)].map((_,k)=>`M160 ${320+k*18} L240 ${334+k*18}`).join('')}"/>`;
-const ST=[['Зуб в разрезе','Листайте — разберём зуб по слоям и покажем, что мы лечим на каждом.',''],
-['Эмаль','Самая твёрдая ткань тела. Бережём её гигиеной раз в полгода и безопасным отбеливанием.','Гигиена от 6 500 ₽'],
-['Дентин','Здесь живёт кариес. Лечим под микроскопом и восстанавливаем форму художественной реставрацией.','Лечение от 7 000 ₽'],
-['Пульпа','Нерв и сосуды зуба. Каналы проходим под микроскопом Zeiss — сохраняем зуб даже в сложных случаях.','Канал от 14 000 ₽'],
-['Корень','Держит зуб в кости. Если его не спасти — это не приговор.',''],
-['Имплант','Титановый корень по 3D-шаблону и коронка из циркония. Гарантия 15 лет — в договоре.','Под ключ от 130 000 ₽']];
-let cur=0;const ann=$('#ann'),antx=$('#antx'),lis=$$('#anl li');
-function setStep(i){if(i===cur)return;cur=i;ann.textContent='0'+i;lis.forEach((l,k)=>l.classList.toggle('on',k===i-1));
-  const [h,p,pr]=ST[i];antx.innerHTML=`<h2 class="an-h">${h}</h2><p class="an-p">${p}</p><span class="an-pr">${pr}</span>`;
-  gsap.fromTo(antx.children,{y:24,opacity:0},{y:0,opacity:1,duration:.6,stagger:.05,ease:'expo.out'});gsap.fromTo(ann,{yPercent:40,opacity:0},{yPercent:0,opacity:1,duration:.6,ease:'expo.out'})}
-gsap.set('#tIm',{y:520,opacity:0});gsap.set('#tBadge',{scale:0,svgOrigin:'330 60'});
-const L=['#tEn','#tDe','#tPu','#tRoot'];
-const at=gsap.timeline({defaults:{ease:'power2.inOut'},onUpdate:()=>{const t=at.time();setStep(t<2?0:t<3.5?1:t<4.5?2:t<5.5?3:t<6.5?4:5)},
-  scrollTrigger:{trigger:'#anp',start:'top top',end:()=>'+='+innerHeight*3.6,pin:true,scrub:.5,invalidateOnRefresh:true}});
-at.to('#anh',{opacity:0,duration:.5},.2)
-  .to('#tEn',{y:-190,duration:1.5},1).to('#tDe',{y:-95,duration:1.5},1).to('#tRoot',{y:150,duration:1.5},1).to('#tsh',{scaleX:.7,svgOrigin:'200 560',duration:1.5},1)
-  .to(L.slice(1),{opacity:.25,duration:.5},2.6)
-  .to('#tEn',{opacity:.25,duration:.4},3.5).to('#tDe',{opacity:1,duration:.4},3.5)
-  .to('#tDe',{opacity:.25,duration:.4},4.5).to('#tPu',{opacity:1,duration:.4},4.5)
-  .to('#tPu',{opacity:.25,duration:.4},5.5).to('#tRoot',{opacity:1,duration:.4},5.5)
-  .to('#tRoot',{y:700,rotation:12,svgOrigin:'200 400',opacity:0,duration:1,ease:'power2.in'},6.5)
-  .to(['#tPu','#tDe'],{opacity:0,duration:.6},6.5).to('#tEn',{opacity:1,duration:.5},6.6)
-  .to('#tIm',{y:0,opacity:1,duration:1.2,ease:'power3.out'},6.8)
-  .fromTo(thr,{y:0},{y:-108,duration:2,ease:'none'},6.8)
-  .to('#tEn',{y:0,duration:1,ease:'power3.in'},7.8)
-  .to('#tsh',{scaleX:1,svgOrigin:'200 560',duration:1},7.8)
-  .to('#tBadge',{scale:1,rotation:-8,svgOrigin:'330 60',duration:.6,ease:'back.out(3)'},8.9)
-  .to({},{duration:.6},9.5);
-/* 3D-модель (js/tooth3d.js) читает это состояние каждый кадр */
-const TS=window.TS||(window.TS={ex:0,en:1,de:1,pu:1,ro:1,out:0,imp:0,cap:0,crn:0,rot:0});
-at.to(TS,{rot:1,duration:10.1,ease:'none'},0)
-  .to(TS,{ex:1,duration:1.5},1)
-  .to(TS,{de:.14,pu:.14,ro:.14,duration:.5},2.6)
-  .to(TS,{en:.14,de:1,duration:.4},3.5)
-  .to(TS,{de:.14,pu:1,duration:.4},4.5)
-  .to(TS,{pu:.14,ro:1,duration:.4},5.5)
-  .to(TS,{out:1,duration:1,ease:'power2.in'},6.5)
-  .to(TS,{de:0,pu:0,duration:.6},6.5)
-  .to(TS,{en:0,crn:1,duration:.6},6.6)
-  .to(TS,{imp:1,duration:1.2,ease:'power3.out'},6.8)
-  .to(TS,{cap:1,duration:1,ease:'power3.in'},7.8);
-
-/* ---------- услуги: заливка из точки курсора ---------- */
-$$('.sc').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')}));
-ScrollTrigger.batch('.sc',{start:'top 90%',once:true,onEnter:b=>gsap.from(b,{y:80,rotate:2,opacity:0,duration:1.1,stagger:.08,ease:'expo.out'})});
-
-/* ---------- почему: карточки складываются в стопку ---------- */
-const wc=$$('.wc');
-wc.forEach((c,i)=>{if(i===wc.length-1)return;
-  gsap.to(c,{scale:1-(wc.length-1-i)*.04,ease:'none',scrollTrigger:{trigger:wc[i+1],start:'top bottom',end:()=>'top '+(110+(i+1)*18)+'px',scrub:true,invalidateOnRefresh:true}})});
-gsap.from(wc.map(c=>c.firstElementChild),{yPercent:60,opacity:0,duration:1.2,ease:'expo.out',stagger:.1,scrollTrigger:{trigger:'.wy',start:'top 80%'}});
-
-/* ---------- врачи ---------- */
-ScrollTrigger.batch('.dc',{start:'top 90%',once:true,onEnter:b=>gsap.from(b,{y:90,rotate:-3,opacity:0,duration:1.2,stagger:.09,ease:'expo.out'})});
-
-/* ---------- CTA: белая линия-улыбка ---------- */
-const cl=$('#ctal'),CL=cl.getTotalLength();gsap.set(cl,{strokeDasharray:CL,strokeDashoffset:CL});
-gsap.to(cl,{strokeDashoffset:0,ease:'none',scrollTrigger:{trigger:'#cta',start:'top 85%',end:'bottom 70%',scrub:true}});
-}
-
-if(PAGE==='services'){
-  const tabs=$$('#tabs a'),tp=$('#tabsp'),ti=$('.tabs-in');
-  const tab=(a,d)=>{tabs.forEach(x=>x.classList.toggle('on',x===a));gsap.to(tp,{x:a.offsetLeft,width:a.offsetWidth,duration:d??.5,ease:'expo.out'});
-    if(ti.scrollWidth>ti.clientWidth)ti.scrollTo({left:a.offsetLeft-20,behavior:d===0?'auto':'smooth'})};
-  ScrollTrigger.create({trigger:'#list',start:'top top',end:'bottom 30%',onToggle:e=>$('#tabs').classList.toggle('gone',!e.isActive&&e.progress>.5)});
-  tab(tabs[0],0);addEventListener('resize',()=>tab($('#tabs a.on'),0));
-  $$('.sv').forEach((s,i)=>{ScrollTrigger.create({trigger:s,start:'top 55%',end:'bottom 55%',onToggle:e=>e.isActive&&tab(tabs[i])});
-    gsap.fromTo($('.sv-v',s),{clipPath:'inset(0 0 100% 0 round 32px)'},{clipPath:'inset(0 0 0% 0 round 32px)',duration:1.3,ease:'expo.inOut',scrollTrigger:{trigger:s,start:'top 85%'}});
-    gsap.from($('.big',s),{yPercent:60,opacity:0,duration:1.4,ease:'expo.out',delay:.3,scrollTrigger:{trigger:s,start:'top 85%'}});
-    gsap.fromTo($('svg',s),{y:80,rotation:-12},{y:-30,rotation:6,ease:'none',scrollTrigger:{trigger:s,start:'top bottom',end:'bottom top',scrub:true}});
-    gsap.from($$('li',s),{x:-30,opacity:0,duration:.9,stagger:.07,ease:'expo.out',scrollTrigger:{trigger:s,start:'top 75%'}});});
-  gsap.from('#arch button',{scale:0,opacity:0,duration:.6,ease:'back.out(2)',stagger:{each:.02,from:'center'},scrollTrigger:{trigger:'#arch',start:'top 80%'}});
-  if(location.hash&&$(location.hash))setTimeout(()=>Kit.scrollTo($(location.hash),{offset:-150}),300);
-}
-if(PAGE==='doctors')ScrollTrigger.batch('.dc',{start:'top 92%',once:true,onEnter:b=>gsap.from(b,{y:90,rotate:-3,opacity:0,duration:1.2,stagger:.09,ease:'expo.out'})});
-if(PAGE==='prices'){gsap.from('.pr-bar>*',{y:30,opacity:0,duration:1,stagger:.1,ease:'expo.out',delay:.3});
-  ScrollTrigger.batch('.pg',{start:'top 95%',once:true,onEnter:b=>gsap.from(b,{y:50,opacity:0,duration:1,stagger:.07,ease:'expo.out'})})}
-if(PAGE==='contacts'){gsap.from('.ask',{y:80,opacity:0,duration:1.2,ease:'expo.out',scrollTrigger:{trigger:'.ask',start:'top 85%'}})}
-
-/* ---------- подвал ---------- */
-const fs=new SplitText('.ft-big',{type:'chars',mask:'chars'});
-gsap.from(fs.chars,{yPercent:110,duration:1.2,stagger:.03,ease:'expo.out',scrollTrigger:{trigger:'.ft-big',start:'top 95%'}});
-gsap.fromTo('#ftln',{scaleX:0},{scaleX:1,duration:1.6,ease:'expo.inOut',scrollTrigger:{trigger:'.ft-big',start:'top 95%'}});
-ScrollTrigger.sort();ScrollTrigger.refresh();
-});
-
-/* карта: улицы прорисовываются, булавка падает */
-function mapIn(){
-  $$('#map .rd path').forEach(p=>{const l=p.getTotalLength();gsap.fromTo(p,{strokeDasharray:l,strokeDashoffset:l},{strokeDashoffset:0,duration:1.6,ease:'expo.inOut',delay:.2+Math.random()*.4})});
-  gsap.from('#map .bl rect',{scale:0,transformOrigin:'center',transformBox:'fill-box',duration:.8,stagger:.06,ease:'back.out(2)',delay:.6});
-  gsap.from('#pinb',{y:-300,duration:1,ease:'bounce.out',delay:1});
-  gsap.fromTo('#pin .pring',{attr:{r:12},opacity:.9},{attr:{r:60},opacity:0,duration:2,repeat:-1,ease:'power2.out',delay:1.8});
-  gsap.to('#route',{strokeDashoffset:-120,duration:4,repeat:-1,ease:'none'});
-  gsap.from('#route',{opacity:0,duration:.8,delay:1.6});
-}
-})();
